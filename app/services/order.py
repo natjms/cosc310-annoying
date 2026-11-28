@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import UTC, datetime
 
 from ulid import ULID
 
@@ -11,6 +11,7 @@ from app.services.cart import clear_cart, get_or_create_cart
 from app.services.menu_item import get_menu_item_by_id
 
 
+# nts: the function below is not atomic and doesn't set is_active
 def create_order_from_cart(user_id: ULID, restaurant_id: ULID) -> Order:
     # get or create cart
     cart = get_or_create_cart(user_id, restaurant_id)
@@ -59,11 +60,22 @@ def get_order_by_id(user_id: ULID, order_id: ULID) -> Order:
         raise MissingValueException("order not found")
 
 
+# nts: will happily cancel twice;
+# should use OrderStatus
+# which needs to be created
 def cancel_order(user_id: ULID, order_id: ULID) -> Order:
     get_order_by_id(user_id, order_id)
-    return orders.update(id=order_id, status="cancelled")
+    return orders.update(updated_at=datetime.now(UTC), id=order_id, status="cancelled")
 
 
+# nts: risky scary function;
+# needs a check since currently it just makes
+# each field writable
+# ideally only updates the state
 def update_order(user_id: ULID, order_id: ULID, **kwargs) -> Order:
     get_order_by_id(user_id, order_id)
-    return orders.update(id=order_id, **kwargs)
+    return orders.update(updated_at=datetime.now(UTC), id=order_id, **kwargs)
+
+
+# nts: separate function to update the contents of an order
+# or cancel and create? how does this tie in with payment
