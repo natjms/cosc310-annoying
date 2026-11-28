@@ -84,3 +84,14 @@ def delete_menu_item(menu_id: str, menu_item_id: str) -> None:
         raise MissingValueException("Menu doesn't exist")
     except KeyError:
         raise MissingValueException("Menu item can't be found")
+
+
+def find_item_in_restaurant(
+    restaurant_id: ULID, menu_item_id: ULID
+) -> tuple[Menu, MenuItem] | None:
+    restaurant_menus = menus.select(restaurant_id=restaurant_id)
+    target_menu = None
+    for m in restaurant_menus:
+        if menu_item_id in m.items:
+            return m, m.items[menu_item_id]
+    return None
