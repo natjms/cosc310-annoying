@@ -67,6 +67,11 @@ def create_menu_item(menu_id: str, name: str, price: float) -> MenuItem:
         raise MissingValueException("The requested menu does not exist")
 
 
+# nts: this doesn't care for carts/orders
+# which can summon ghost carts/orders
+# they haunt you with a price
+# but can't show you the actual items you ordered
+# grim.
 def delete_menu_item(menu_id: str, menu_item_id: str) -> None:
     try:
         menu = menus.unique(id=menu_id)
@@ -78,12 +83,12 @@ def delete_menu_item(menu_id: str, menu_item_id: str) -> None:
             del updated_menu_items[item_ulid]
             menus.update(id=menu_id, items=updated_menu_items)
         else:
-            raise MissingValueException("Menu item not found in this menu")
+            raise MissingValueException("menu item not found in this menu")
 
     except UniqueError:
-        raise MissingValueException("Menu doesn't exist")
+        raise MissingValueException("menu doesn't exist")
     except KeyError:
-        raise MissingValueException("Menu item can't be found")
+        raise MissingValueException("menu item can't be found")
 
 
 def find_item_in_restaurant(
