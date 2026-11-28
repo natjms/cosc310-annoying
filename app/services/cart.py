@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import UTC, datetime
 
 from ulid import ULID
 
@@ -25,7 +25,7 @@ def get_or_create_cart(user_id: ULID, restaurant_id: ULID) -> Cart:
         return carts.unique(user_id=user_id, restaurant_id=restaurant_id)
     except UniqueError:
         return carts.create(
-            user_id=user_id, restaurant_id=restaurant_id, updated_at=datetime.now()
+            user_id=user_id, restaurant_id=restaurant_id, updated_at=datetime.now(UTC)
         )
 
 
@@ -77,7 +77,7 @@ def add_item_to_cart(
             menu_item_id=menu_item_id,
             quantity=quantity,
         )
-    return carts.update(id=cart.id, items=cart.items, updated_at=datetime.now())
+    return carts.update(id=cart.id, items=cart.items, updated_at=datetime.now(UTC))
 
 
 # nts: this is an upsert.
@@ -107,12 +107,12 @@ def update_cart_item(
                 quantity=quantity,
             )
 
-    return carts.update(id=cart.id, items=cart.items, updated_at=datetime.now())
+    return carts.update(id=cart.id, items=cart.items, updated_at=datetime.now(UTC))
 
 
 def clear_cart(user_id: ULID, restaurant_id: ULID) -> Cart:
     cart = get_or_create_cart(user_id=user_id, restaurant_id=restaurant_id)
-    return carts.update(id=cart.id, items={}, updated_at=datetime.now())
+    return carts.update(id=cart.id, items={}, updated_at=datetime.now(UTC))
 
 
 def remove_item_from_cart(
@@ -121,4 +121,4 @@ def remove_item_from_cart(
     cart = get_or_create_cart(user_id, restaurant_id)
     if menu_item_id in cart.items:
         del cart.items[menu_item_id]
-    return carts.update(id=cart.id, items=cart.items, updated_at=datetime.now())
+    return carts.update(id=cart.id, items=cart.items, updated_at=datetime.now(UTC))
