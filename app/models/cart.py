@@ -13,3 +13,13 @@ class Cart(BaseModel):
     restaurant_id: ULID
     is_active: bool = True
     items: dict[ULID, CartItem] = {}
+
+
+"""
+# nts: fill this out later
+class CartResponse(BaseModel):
+    id: ULID
+    name: str
+    unit_price: float
+    total_price: float
+ """
