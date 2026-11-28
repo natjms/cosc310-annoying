@@ -33,12 +33,14 @@ def get_active_cart(user_id: ULID) -> Cart:
 
 
 def activate_cart(user_id: ULID, restaurant_id: ULID) -> Cart:
-    user_carts = carts.select(user_id=user_id)
-    for c in user_carts:
-        if c.is_active:
-            carts.update(id=c.id, is_active=False)
     target_cart = get_or_create_cart(user_id, restaurant_id)
-    return carts.update(id=target_cart.id, is_active=True)
+    user_carts = carts.select(user_id=user_id, is_active=True)
+    for c in user_carts:
+        if c.id != target_cart.id:
+            carts.update(id=c.id, is_active=False)
+    if not target_cart.is_active:
+        target_cart = carts.update(id=target_cart.id, is_active=True)
+    return target_cart
 
 
 def add_item_to_cart(
