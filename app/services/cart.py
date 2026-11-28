@@ -18,7 +18,7 @@ def get_cart(user_id: ULID, restaurant_id: ULID) -> Cart:
 
 
 def get_or_create_cart(user_id: ULID, restaurant_id: ULID) -> Cart:
-    try:
+    try:  # this needs to not use unique; needs to be redone using select
         return carts.unique(user_id=user_id, restaurant_id=restaurant_id)
     except UniqueError:
         return carts.create(
