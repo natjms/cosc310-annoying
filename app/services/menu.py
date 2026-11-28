@@ -6,13 +6,22 @@ from app.exceptions import MissingValueException
 from app.models.menu import Menu
 from app.repositories.menu import menus
 from app.repositories.repo import UniqueError
+from app.repositories.restaurant import restaurants
 
 
 def list_restaurant_menus(restaurant_id: ULID | str) -> list[Menu]:
     return menus.select(restaurant_id=restaurant_id)
 
 
+# nts: probably hacky to do this by importing the restaurants repo
+# the emphasis remains on making this function check
+# if the restaurant exists so it doesnt
+# blindly create menus for ghost restaurants
 def create_menu(restaurant_id: ULID, name: str) -> Menu:
+    try:
+        restaurant = restaurants.unique(id=restaurant_id)
+    except UniqueError:
+        raise MissingValueException("no restaurant with the given ID exists")
     return menus.create(restaurant_id=restaurant_id, name=name)
 
 
