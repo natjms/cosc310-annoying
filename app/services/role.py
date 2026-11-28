@@ -1,4 +1,3 @@
-from fastapi import HTTPException, Request
 from ulid import ULID
 
 from app.exceptions import MissingValueException

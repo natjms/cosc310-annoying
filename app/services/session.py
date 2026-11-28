@@ -2,7 +2,6 @@ import contextlib
 import datetime
 import secrets
 
-from fastapi import HTTPException, Request
 from ulid import ULID
 
 from app.exceptions import AuthenticationException, MissingValueException
