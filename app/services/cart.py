@@ -44,7 +44,7 @@ def activate_cart(user_id: ULID, restaurant_id: ULID) -> Cart:
 def add_item_to_cart(
     user_id: ULID, restaurant_id: ULID, menu_item_id: ULID, quantity: int
 ) -> Cart:
-    cart = get_or_create_cart(user_id, restaurant_id)
+    cart = activate_cart(user_id, restaurant_id)
 
     # Find the menu containing this item
     restaurant_menus = menus.select(restaurant_id=restaurant_id)
