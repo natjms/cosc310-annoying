@@ -44,8 +44,10 @@ def update_menu_item_by_id(
         }
         updated_menu_items[maybe_ulid(menu_item_id)] = MenuItem(**updated_item)
 
-        menus.update(id=menu_id, items=updated_menu_items)
-        return menus.unique(id=menu_id).items[maybe_ulid(menu_item_id)]
+        return menus.update(id=menu_id, items=updated_menu_items).items[
+            maybe_ulid(menu_item_id)
+        ]
+
     except KeyError:
         raise MissingValueException("Menu item cannot be found")
     except UniqueError:
@@ -61,8 +63,7 @@ def create_menu_item(menu_id: str, name: str, price: float) -> MenuItem:
         updated_menu_items[new_id] = MenuItem(
             name=name, price=price, id=new_id, is_active=True
         )
-        menus.update(id=menu_id, items=updated_menu_items)
-        return menus.unique(id=menu_id).items[new_id]
+        return menus.update(id=menu_id, items=updated_menu_items).items[new_id]
     except UniqueError:
         raise MissingValueException("The requested menu does not exist")
 
