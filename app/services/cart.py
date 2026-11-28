@@ -10,6 +10,13 @@ from app.repositories.menu import menus
 from app.repositories.repo import UniqueError
 
 
+def get_cart(user_id: ULID, restaurant_id: ULID) -> Cart:
+    try:
+        return carts.unique(user_id=user_id, restaurant_id=restaurant_id)
+    except MissingValueException:
+        raise MissingValueException("no cart was found.")
+
+
 def get_or_create_cart(user_id: ULID, restaurant_id: ULID) -> Cart:
     try:
         return carts.unique(user_id=user_id, restaurant_id=restaurant_id)
