@@ -38,7 +38,9 @@ def find_user_roles(user_id: ULID) -> set[RoleName]:
     the user doesn't exist
     """
 
-    user = user_service.find_user_by_id(user_id)
+    # don't delete or assign the below call to a variable;
+    # it checks for the users existence
+    user_service.find_user_by_id(user_id)
     user_roles = roles.select(user_id=user_id)
     return set(r.role for r in user_roles)
 
