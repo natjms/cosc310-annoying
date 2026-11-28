@@ -8,6 +8,7 @@ from app.models.cart_item import CartItem
 from app.repositories.cart import carts
 from app.repositories.menu import menus
 from app.repositories.repo import UniqueError
+from app.services.menu_item import find_item_in_restaurant
 
 
 def get_cart(user_id: ULID, restaurant_id: ULID) -> Cart:
@@ -18,7 +19,9 @@ def get_cart(user_id: ULID, restaurant_id: ULID) -> Cart:
 
 
 def get_or_create_cart(user_id: ULID, restaurant_id: ULID) -> Cart:
-    try:  # this needs to not use unique; needs to be redone using select
+    # nts: this shouldn't use unique;
+    # should be redone using select
+    try:
         return carts.unique(user_id=user_id, restaurant_id=restaurant_id)
     except UniqueError:
         return carts.create(
@@ -50,28 +53,26 @@ def activate_cart(user_id: ULID, restaurant_id: ULID) -> Cart:
     return target_cart
 
 
+# nts: this only increments
 def add_item_to_cart(
     user_id: ULID, restaurant_id: ULID, menu_item_id: ULID, quantity: int
 ) -> Cart:
+    if quantity <= 0:
+        raise ValueError("quantity can't be negative.")
+
     cart = activate_cart(user_id, restaurant_id)
 
-    # Find the menu containing this item
-    restaurant_menus = menus.select(restaurant_id=restaurant_id)
-    target_menu = None
-    for m in restaurant_menus:
-        if menu_item_id in m.items:
-            target_menu = m
-            break
-
-    if not target_menu:
-        raise MissingValueException("Menu item not found in this restaurant")
+    # returns tuple(menu.menuitem)
+    find_item = find_item_in_restaurant(restaurant_id, menu_item_id)
+    if find_item is None:
+        raise MissingValueException("menu item not found in this restaurant")
+    target_menu, _ = find_item
 
     if menu_item_id in cart.items:
         cart.items[menu_item_id].quantity += quantity
     else:
-        new_id = ULID()
         cart.items[menu_item_id] = CartItem(
-            id=new_id,
+            id=ULID(),
             menu_id=target_menu.id,
             menu_item_id=menu_item_id,
             quantity=quantity,
@@ -79,6 +80,8 @@ def add_item_to_cart(
     return carts.update(id=cart.id, items=cart.items, updated_at=datetime.now())
 
 
+# nts: this is an upsert.
+# probably shouldn't remain that way?
 def update_cart_item(
     user_id: ULID, restaurant_id: ULID, menu_item_id: ULID, quantity: int
 ) -> Cart:
@@ -91,17 +94,12 @@ def update_cart_item(
         if menu_item_id in cart.items:
             cart.items[menu_item_id].quantity = quantity
         else:
-            # Find the menu containing this item
-            restaurant_menus = menus.select(restaurant_id=restaurant_id)
-            target_menu = None
-            for m in restaurant_menus:
-                if menu_item_id in m.items:
-                    target_menu = m
-                    break
+            find_item = find_item_in_restaurant(restaurant_id, menu_item_id)
+            if find_item is None:
+                raise MissingValueException("menu item not found in this restaurant")
 
-            if not target_menu:
-                raise MissingValueException("Menu item not found in this restaurant")
-
+            # returns tuple(menu.menuitem)
+            target_menu, _ = find_item
             cart.items[menu_item_id] = CartItem(
                 id=ULID(),
                 menu_id=target_menu.id,
