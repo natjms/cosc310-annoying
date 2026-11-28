@@ -5,7 +5,6 @@ from ulid import ULID
 from app.exceptions import MissingValueException
 from app.models.order import Order
 from app.models.order_item import OrderItem
-from app.repositories.cart import Cart
 from app.repositories.order import orders
 from app.repositories.repo import UniqueError
 from app.services.cart import clear_cart, get_or_create_cart
