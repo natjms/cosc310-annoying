@@ -33,6 +33,8 @@ def create_order_from_cart(user_id: ULID, restaurant_id: ULID) -> Order:
             price_at_order_time=menu_item.price,
         )
         order_items[order_item.id] = order_item
+        # nts: this should likely be an integer (rounded up) or decimal;
+        # a float would accumulate error (edge case)
         total += menu_item.price * cart_item.quantity
 
     # create order
