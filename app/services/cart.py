@@ -9,8 +9,6 @@ from app.repositories.cart import carts
 from app.repositories.menu import menus
 from app.repositories.repo import UniqueError
 
-from .utils import maybe_ulid
-
 
 def get_or_create_cart(user_id: ULID, restaurant_id: ULID) -> Cart:
     try:

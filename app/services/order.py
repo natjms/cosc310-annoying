@@ -10,8 +10,6 @@ from app.repositories.repo import UniqueError
 from app.services.cart import clear_cart, get_or_create_cart
 from app.services.menu_item import get_menu_item_by_id
 
-from .utils import maybe_ulid
-
 
 def create_order_from_cart(user_id: ULID, restaurant_id: ULID) -> Order:
     # get or create cart
