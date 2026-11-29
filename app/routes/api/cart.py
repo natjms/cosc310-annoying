@@ -5,7 +5,7 @@ from pydantic import AfterValidator, BaseModel
 from ulid import ULID
 
 import app.validators as v
-from app.auth import guard_authentication, guard_authorization
+from app.auth import guard_authorization
 from app.exceptions import MissingValueException
 from app.models.cart import Cart
 from app.models.cart_item import CartItem
