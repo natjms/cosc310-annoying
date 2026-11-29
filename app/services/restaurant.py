@@ -6,7 +6,7 @@ from app.exceptions import MissingValueException
 from app.models.restaurant import Restaurant
 from app.repositories.repo import UniqueError
 from app.repositories.restaurant import restaurants
-from app.repositories.user import users
+from app.services.user import find_user_by_id
 
 
 def list_all_restaurants() -> list[Restaurant]:
@@ -22,7 +22,7 @@ def find_restaurant_by_id(restaurant_id: ULID | str) -> Restaurant:
 
 def create_restaurant(owner_id: ULID | str, name: str) -> Restaurant:
     try:
-        user = users.unique(id=owner_id)
+        _ = find_user_by_id(owner_id)
     except UniqueError:
         raise MissingValueException("No user with the given ID exists")
 
@@ -37,10 +37,7 @@ def search_restaurants(query: str) -> list[Restaurant]:
 
 def update_restaurant(restaurant_id: str, data: dict) -> Restaurant:
     if "owner_id" in data:
-        try:
-            user = users.unique(id=data["owner_id"])
-        except UniqueError:
-            raise MissingValueException("No user with the given ID exists")
+        _ = find_user_by_id(data["owner_id"])
 
     data = {k: v for k, v in data.items() if v is not None}
     return restaurants.update(id=restaurant_id, **data)
