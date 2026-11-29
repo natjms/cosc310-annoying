@@ -15,17 +15,11 @@ from app.services.utils import maybe_ulid
 router = APIRouter()
 
 
-def get_current_user(x_token: Annotated[str, Header()]) -> User:
-    # ugly hack
-    auth = guard_authorization(x_token, {"customer", "restaurateur", "admin"})
-    return auth[0]
-
-
 @router.get(
     "/orders/",
     summary="Returns the current active orders for the current user",
 )
-def get_all_orders(user: Annotated[User, Depends(get_current_user)]) -> list[Order]:
+def get_all_orders(x_token: Annotated[str, Header()]) -> list[Order]:
     """
     Retrieve what from who.
 
@@ -35,6 +29,8 @@ def get_all_orders(user: Annotated[User, Depends(get_current_user)]) -> list[Ord
     Returns:
         what?
     """
+    (user, *_) = guard_authorization({"customer"})
+
     try:
         return service.get_all_orders(user.id)
     except MissingValueException:
@@ -46,7 +42,8 @@ def get_all_orders(user: Annotated[User, Depends(get_current_user)]) -> list[Ord
     summary="Creates order for the current user",
     response_model=Order,
 )
-def create_order(restaurant_id: str, user: Annotated[User, Depends(get_current_user)]):
+def create_order(restaurant_id: str, x_token: Annotated[str, Header()]):
+    (user, *_) = guard_authorization({"customer"})
     try:
         return service.create_order_from_cart(user.id, maybe_ulid(restaurant_id))
     except MissingValueException:
@@ -58,7 +55,8 @@ def create_order(restaurant_id: str, user: Annotated[User, Depends(get_current_u
     summary="Returns a single order by id for the current user",
     response_model=Order,
 )
-def get_order_by_id(order_id: str, user: Annotated[User, Depends(get_current_user)]):
+def get_order_by_id(order_id: str, x_token: Annotated[str, Header()]):
+    (user, *_) = guard_authorization({"customer"})
     try:
         return service.get_order_by_id(user.id, maybe_ulid(order_id))
     except MissingValueException:
@@ -71,7 +69,8 @@ def get_order_by_id(order_id: str, user: Annotated[User, Depends(get_current_use
     summary="Updates a single order by id for the current user",
     response_model=Order,
 )
-def update_order_by_id(order_id: str, user: Annotated[User, Depends(get_current_user)]):
+def update_order_by_id(order_id: str, x_token: Annotated[str, Header()]):
+    (user, *_) = guard_authorization({"customer"})
     try:
         return service.update_order(user.id, maybe_ulid(order_id), status="preparing")
     except MissingValueException:
@@ -83,7 +82,8 @@ def update_order_by_id(order_id: str, user: Annotated[User, Depends(get_current_
     summary="Cancels a single order by id for the current user",
     response_model=Order,
 )
-def cancel_order_by_id(order_id: str, user: Annotated[User, Depends(get_current_user)]):
+def cancel_order_by_id(order_id: str, x_token: Annotated[str, Header()]):
+    (user, *_) = guard_authorization({"customer"})
     try:
         return service.cancel_order(user.id, maybe_ulid(order_id))
     except MissingValueException:
