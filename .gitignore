@@ -6,7 +6,6 @@ __pycache__/
 
 # Local configuration (environment)
 .env*
-*.dev
 data-dev/
 !tests/.env.test
 
