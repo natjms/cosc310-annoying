@@ -21,11 +21,7 @@ def find_restaurant_by_id(restaurant_id: ULID | str) -> Restaurant:
 
 
 def create_restaurant(owner_id: ULID | str, name: str) -> Restaurant:
-    try:
-        _ = find_user_by_id(owner_id)
-    except UniqueError:
-        raise MissingValueException("No user with the given ID exists")
-
+    _ = find_user_by_id(owner_id)
     return restaurants.create(owner_id=owner_id, name=name)
 
 
@@ -36,10 +32,11 @@ def search_restaurants(query: str) -> list[Restaurant]:
 
 
 def update_restaurant(restaurant_id: str, data: dict) -> Restaurant:
+    data = {k: v for k, v in data.items() if v is not None}
+
     if "owner_id" in data:
         _ = find_user_by_id(data["owner_id"])
 
-    data = {k: v for k, v in data.items() if v is not None}
     return restaurants.update(id=restaurant_id, **data)
 
 
