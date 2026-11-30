@@ -3,9 +3,9 @@ from fastapi import status
 from fastapi.testclient import TestClient
 from ulid import ULID
 
+import app.services.session as session_service
 from app import app
 from app.exceptions import AuthenticationException
-import app.services.session as session_service
 
 client = TestClient(app)
 
@@ -96,7 +96,8 @@ def test_retrieve_someone_elses_user_fails(test_data):
     )
 
     response = client.get(
-        f"/api/users/{response.json()['id']}", headers={"X-Token": test_data["session"].token}
+        f"/api/users/{response.json()['id']}",
+        headers={"X-Token": test_data["session"].token},
     )
 
     assert response.status_code == status.HTTP_403_FORBIDDEN
@@ -109,7 +110,10 @@ def test_retrieve_someone_elses_user_fails(test_data):
 def test_update_user_successfully(test_data, payload):
     response = client.patch(
         f"/api/users/{test_data['user'].id}",
-        headers={"Content-Type": "application/json", "X-Token": test_data["session"].token},
+        headers={
+            "Content-Type": "application/json",
+            "X-Token": test_data["session"].token,
+        },
         json=payload,
     )
 
@@ -130,7 +134,10 @@ def test_update_user_successfully(test_data, payload):
 def test_update_user_with_invalid_payload(test_data, payload):
     response = client.patch(
         f"/api/users/{test_data['user'].id}",
-        headers={"Content-Type": "application/json", "X-Token": test_data["session"].token},
+        headers={
+            "Content-Type": "application/json",
+            "X-Token": test_data["session"].token,
+        },
         json=payload,
     )
 
@@ -140,7 +147,10 @@ def test_update_user_with_invalid_payload(test_data, payload):
 def test_update_password_successfully(test_data):
     response = client.patch(
         f"/api/users/{test_data['user'].id}",
-        headers={"Content-Type": "application/json", "X-Token": test_data['session'].token},
+        headers={
+            "Content-Type": "application/json",
+            "X-Token": test_data["session"].token,
+        },
         json={"password_plaintext": "AVeryStr0ngPassw0rd!Updated"},
     )
 
@@ -154,7 +164,8 @@ def test_update_password_successfully(test_data):
 
 def test_deactivate_account(test_data):
     response = client.delete(
-        f"/api/users/{test_data['user'].id}", headers={"X-Token": test_data['session'].token}
+        f"/api/users/{test_data['user'].id}",
+        headers={"X-Token": test_data["session"].token},
     )
     assert response.status_code == status.HTTP_204_NO_CONTENT
     with pytest.raises(AuthenticationException):
@@ -170,9 +181,8 @@ def test_deactivate_someone_elses_account_fails(test_data):
     )
 
     response = client.delete(
-        f"/api/users/{response.json()['id']}", headers={"X-Token": test_data['session'].token}
+        f"/api/users/{response.json()['id']}",
+        headers={"X-Token": test_data["session"].token},
     )
 
     assert response.status_code == status.HTTP_403_FORBIDDEN
-
-

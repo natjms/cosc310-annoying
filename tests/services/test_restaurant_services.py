@@ -8,7 +8,9 @@ from app.services import user as user_service
 
 
 def test_create_and_get_single_restaurant(full_restaurant):
-    new_restaurant = restaurant_service.create_restaurant(full_restaurant["user"].id, "New Restaurant")
+    new_restaurant = restaurant_service.create_restaurant(
+        full_restaurant["user"].id, "New Restaurant"
+    )
     retrieved_restaurant = restaurant_service.find_restaurant_by_id(new_restaurant.id)
 
     assert new_restaurant.id == retrieved_restaurant.id
@@ -22,7 +24,10 @@ def test_create_restaurant_with_invalid_owner_fails():
 
 
 def test_retrieve_single_restaurant(full_restaurant):
-    assert restaurant_service.find_restaurant_by_id(full_restaurant["restaurant"].id) == full_restaurant["restaurant"]
+    assert (
+        restaurant_service.find_restaurant_by_id(full_restaurant["restaurant"].id)
+        == full_restaurant["restaurant"]
+    )
 
 
 def test_retrieve_nonexistent_restaurant_raises(full_restaurant):
@@ -35,7 +40,9 @@ def test_list_all_restaurants_with_create(full_restaurant):
     all_restaurants = restaurant_service.list_all_restaurants()
     assert len(all_restaurants) == 1
 
-    new_restaurant = restaurant_service.create_restaurant(full_restaurant["user"].id, "New Restaurant")
+    new_restaurant = restaurant_service.create_restaurant(
+        full_restaurant["user"].id, "New Restaurant"
+    )
     all_restaurants = restaurant_service.list_all_restaurants()
     assert len(all_restaurants) == 2
 
@@ -43,7 +50,9 @@ def test_list_all_restaurants_with_create(full_restaurant):
 
 
 def test_search_restaurants(full_restaurant):
-    new_restaurant = restaurant_service.create_restaurant(full_restaurant["user"].id, "777")
+    new_restaurant = restaurant_service.create_restaurant(
+        full_restaurant["user"].id, "777"
+    )
     search_results = restaurant_service.search_restaurants("777")
     assert len(search_results) == 1
 
@@ -59,7 +68,9 @@ def test_update_restaurant_name(full_restaurant):
     updated_restaurant = restaurant_service.update_restaurant(
         full_restaurant["restaurant"].id, {"name": "Updated Name"}
     )
-    retrieved_restaurant = restaurant_service.find_restaurant_by_id(full_restaurant["restaurant"].id)
+    retrieved_restaurant = restaurant_service.find_restaurant_by_id(
+        full_restaurant["restaurant"].id
+    )
     assert updated_restaurant.name == retrieved_restaurant.name
 
 
@@ -70,7 +81,9 @@ def test_update_restaurant_owner(full_restaurant):
     updated_restaurant = restaurant_service.update_restaurant(
         full_restaurant["restaurant"].id, {"owner_id": new_user.id}
     )
-    retrieved_restaurant = restaurant_service.find_restaurant_by_id(full_restaurant["restaurant"].id)
+    retrieved_restaurant = restaurant_service.find_restaurant_by_id(
+        full_restaurant["restaurant"].id
+    )
     assert updated_restaurant.owner_id == retrieved_restaurant.owner_id
 
 

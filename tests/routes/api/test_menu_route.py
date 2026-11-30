@@ -11,7 +11,10 @@ def test_create_and_retrieve_menu(full_restaurant):
 
     response = client.post(
         f"/api/menus/",
-        headers={"Content-Type": "application/json", "X-Token": full_restaurant["session"].token},
+        headers={
+            "Content-Type": "application/json",
+            "X-Token": full_restaurant["session"].token,
+        },
         json={
             "restaurant_id": str(full_restaurant["restaurant"].id),
             "name": "Test Menu",

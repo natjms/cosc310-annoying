@@ -14,7 +14,10 @@ def test_login_successful(user):
     response = client.post(
         "/api/auth/login",
         headers={"Content-Type": "application/json"},
-        json={"username_or_email": user.username, "password_plaintext": "AVeryStr0ngPassw0rd!"},
+        json={
+            "username_or_email": user.username,
+            "password_plaintext": "AVeryStr0ngPassw0rd!",
+        },
     )
 
     assert response.status_code == status.HTTP_200_OK
@@ -27,7 +30,7 @@ def test_login_fails_with_incorrect_credentials(user):
         headers={"Content-Type": "application/json"},
         json={
             "username_or_email": user.email,
-            "password_plaintext": "incorrect password"
+            "password_plaintext": "incorrect password",
         },
     )
 
@@ -38,7 +41,7 @@ def test_login_fails_with_insufficient_credentials():
     response = client.post(
         "/api/auth/login",
         headers={"Content-Type": "application/json"},
-        json={"username_or_email": "test"}
+        json={"username_or_email": "test"},
     )
 
     assert response.status_code == status.HTTP_422_UNPROCESSABLE_CONTENT

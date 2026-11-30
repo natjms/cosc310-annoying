@@ -3,6 +3,7 @@ import pytest
 from app.exceptions import MissingValueException, ResourceConflictException
 from app.services import user as user_service
 
+
 def test_register_and_retrieve_user(user):
     new_user = user_service.register_user(
         username="test2", email="test2@example.com", password_plaintext="password"
@@ -25,9 +26,7 @@ def test_validate_credentials_with_invalid_account_raises():
 
 
 def test_validate_credentials_with_incorrect_password_fails(user):
-    assert (
-        not user_service.validate_credentials(user.username, "incorrect_password")
-    )
+    assert not user_service.validate_credentials(user.username, "incorrect_password")
 
 
 def test_validate_credentials_with_password_succeeds(user):

@@ -1,14 +1,17 @@
-import pytest
-import uuid
 import importlib
+import uuid
+
+import pytest
 from dotenv import find_dotenv, load_dotenv
+
 load_dotenv("tests/.env.test")
 
-from app.services import menu as menu_service
-from app.services import menu_item as menu_item_service
-from app.services import restaurant as restaurant_service
-from app.services import session as session_service
-from app.services import user as user_service
+from app.services import menu as menu_service  # noqa: E402
+from app.services import menu_item as menu_item_service  # noqa: E402
+from app.services import restaurant as restaurant_service  # noqa: E402
+from app.services import session as session_service  # noqa: E402
+from app.services import user as user_service  # noqa: E402
+
 
 def pytest_configure(config):
     load_dotenv("tests/.env.test")
@@ -19,7 +22,6 @@ class Helpers:
     @staticmethod
     def unique_string():
         return str(uuid.uuid4()).replace("-", "")
-
 
     @staticmethod
     def mock_user(role):
@@ -32,9 +34,8 @@ class Helpers:
             f"{name}@example.com",
             "dummy parameter",
             dangerously_set_password_hash=password_hash,
-            role=role
+            role=role,
         )
-
 
     @staticmethod
     def mock_user_and_session(role):
@@ -45,14 +46,14 @@ class Helpers:
     @staticmethod
     def mock_full_restaurant():
         data = Helpers.mock_user_and_session("restaurateur")
-        user = data['user']
-        session = data['session']
+        user = data["user"]
+        session = data["session"]
         restaurant = restaurant_service.create_restaurant(user.id, "Test Restaurant")
         menu = menu_service.create_menu(restaurant.id, "Test Menu")
         menu_items = [
             menu_item_service.create_menu_item(menu.id, "Test Menu Item 1", 5.00),
             menu_item_service.create_menu_item(menu.id, "Test Menu Item 2", 5.00),
-            menu_item_service.create_menu_item(menu.id, "Test Menu Item 3", 5.00)
+            menu_item_service.create_menu_item(menu.id, "Test Menu Item 3", 5.00),
         ]
 
         return {
@@ -66,17 +67,23 @@ class Helpers:
     @staticmethod
     def wipe_repos(*repo_names):
         for repo_name in repo_names:
-            repo = getattr(importlib.import_module(f"app.repositories.{repo_name}"), f"{repo_name}s")
+            repo = getattr(
+                importlib.import_module(f"app.repositories.{repo_name}"),
+                f"{repo_name}s",
+            )
             repo.delete_all()
+
 
 @pytest.fixture
 def helpers():
     return Helpers
 
+
 @pytest.fixture
 def user():
     yield Helpers.mock_user("customer")
     Helpers.wipe_repos("user", "role", "session")
+
 
 @pytest.fixture
 def full_restaurant():

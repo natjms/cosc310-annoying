@@ -16,9 +16,12 @@ def test_cannot_get_nonexistant_restaurant():
 def test_create_and_retrieve_restaurant(full_restaurant):
     create_response = client.post(
         "/api/restaurants/",
-        headers={"Content-Type": "application/json", "X-Token": full_restaurant["session"].token},
+        headers={
+            "Content-Type": "application/json",
+            "X-Token": full_restaurant["session"].token,
+        },
         json={
-            "owner_id": str(full_restaurant['user'].id),
+            "owner_id": str(full_restaurant["user"].id),
             "name": "Created Restaurant",
         },
     )
@@ -33,7 +36,10 @@ def test_create_and_retrieve_restaurant(full_restaurant):
 def test_attempt_to_create_restaurant_with_fake_user(full_restaurant):
     create_response = client.post(
         "/api/restaurants/",
-        headers={"Content-Type": "application/json", "X-Token": full_restaurant["session"].token},
+        headers={
+            "Content-Type": "application/json",
+            "X-Token": full_restaurant["session"].token,
+        },
         json={
             "owner_id": str(ULID()),
             "name": "Created Restaurant",
@@ -46,11 +52,16 @@ def test_attempt_to_create_restaurant_with_fake_user(full_restaurant):
 def test_update_restaurant(full_restaurant):
     update_response = client.patch(
         f"/api/restaurants/{full_restaurant['restaurant'].id}",
-        headers={"Content-Type": "application/json", "X-Token": full_restaurant["session"].token},
+        headers={
+            "Content-Type": "application/json",
+            "X-Token": full_restaurant["session"].token,
+        },
         json={"name": "Updated Restaurant"},
     )
 
     assert update_response.status_code == 200
 
-    retrieve_response = client.get(f"/api/restaurants/{full_restaurant['restaurant'].id}")
+    retrieve_response = client.get(
+        f"/api/restaurants/{full_restaurant['restaurant'].id}"
+    )
     assert retrieve_response.json()["name"] == "Updated Restaurant"
