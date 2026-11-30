@@ -1,31 +1,16 @@
 import pytest
 
 from app.exceptions import AuthenticationException, MissingValueException
-from app.repositories import sessions as session_repository
-from app.repositories import users as user_repository
 from app.services import session as session_service
-from app.services import user as user_service
 
 
-@pytest.fixture
-def test_data():
-    user = user_service.register_user("test", "test@example.com", "password")
-
-    yield (user,)
-
-    user_repository.delete_all()
-    session_repository.delete_all()
-
-
-def test_log_in_succeeds_with_username(test_data):
-    (user,) = test_data
-    session = session_service.log_in(user.username, "password")
+def test_log_in_succeeds_with_username(user):
+    session = session_service.log_in(user.username, "AVeryStr0ngPassw0rd!")
     assert session.user_id == user.id
 
 
-def test_log_in_succeeds_with_email(test_data):
-    (user,) = test_data
-    session = session_service.log_in(user.email, "password")
+def test_log_in_succeeds_with_email(user):
+    session = session_service.log_in(user.email, "AVeryStr0ngPassw0rd!")
     assert session.user_id == user.id
 
 
@@ -34,15 +19,13 @@ def test_log_in_with_invalid_account_raises():
         session_service.log_in("fake_user", "password")
 
 
-def test_log_in_with_invalid_password_raises(test_data):
-    (user,) = test_data
+def test_log_in_with_invalid_password_raises(user):
     with pytest.raises(AuthenticationException):
         session_service.log_in(user.email, "invalid_password")
 
 
-def test_log_out_succeeds(test_data):
-    (user,) = test_data
-    session = session_service.log_in(user.username, "password")
+def test_log_out_succeeds(user):
+    session = session_service.log_in(user.username, "AVeryStr0ngPassw0rd!")
     session_service.log_out(session.token)
 
     with pytest.raises(MissingValueException):
