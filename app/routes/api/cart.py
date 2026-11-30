@@ -6,9 +6,13 @@ from ulid import ULID
 
 import app.validators as v
 from app.auth import guard_authorization
-from app.exceptions import MissingValueException
+from app.exceptions import ConstraintViolationException, MissingValueException
 from app.models.cart import Cart
-from app.models.cart_item import CartItem
+from app.models.cart_item import (
+    CartItemResponse,
+    PatchCartItemRequest,
+    PostCartItemRequest,
+)
 from app.models.session import Session
 from app.models.user import User
 from app.repositories import utils
@@ -24,13 +28,13 @@ router = APIRouter(prefix="/carts")
 )
 def get_active_cart(x_token: Annotated[str, Header()]) -> Cart:
     """
-    Retrieve what from who.
+    Get the active cart for the user making the request
 
-    Args:
-        arg1: what it does
+    Returns a Cart including all cart items
 
-    Returns:
-        what?
+    Returns 404 if the user does not currently have an active cart. In this
+    case, they should make an empty POST request to
+    `/api/carts/activate?restaurant_id={id}`
     """
     (user, *_) = guard_authorization(x_token, {"customer"})
 
@@ -40,151 +44,124 @@ def get_active_cart(x_token: Annotated[str, Header()]) -> Cart:
         raise HTTPException(status_code=404, detail=str(e))
 
 
-@router.patch(
-    "/",
-    summary="Updates current active cart for the current user",
-)
-def update_current_cart(
-    menu_item_id: str,
-    quantity: Annotated[int, AfterValidator(v.positive_int)],
-    x_token: Annotated[str, Header()],
-) -> Cart:
-    """
-    Retrieve what from who.
-
-    Args:
-        arg1: what it does
-
-    Returns:
-        what?
-    """
-    (user, *_) = guard_authorization(x_token, {"customer"})
-    try:
-        active_cart = service.get_active_cart(user.id)
-        return service.update_cart_item(
-            user.id, active_cart.restaurant_id, maybe_ulid(menu_item_id), quantity
-        )
-    except MissingValueException:
-        raise HTTPException(status_code=404, detail="missing value")
-
-
 @router.delete(
     "/",
     summary="Clears the current active cart for the current restaurant",
 )
-def clear_active_cart(x_token: Annotated[str, Header()]) -> Cart:
+def clear_active_cart(x_token: Annotated[str, Header()], response=Response):
     """
-    Retrieve what from who.
+    Remove all items from the active cart.
 
-    Args:
-        arg1: what it does
-
-    Returns:
-        what?
+    Returns 404 if the user does not currently have an active cart.
     """
     (user, *_) = guard_authorization(x_token, {"customer"})
+
     try:
         active_cart = service.get_active_cart(user.id)
-        return service.clear_cart(user.id, active_cart.restaurant_id)
-    except MissingValueException:
-        raise HTTPException(status_code=404, detail="missing value")
+        service.clear_cart(user.id, active_cart.restaurant_id)
+        response.status_code = status.HTTP_204_NO_CONTENT
+    except MissingValueException as e:
+        raise HTTPException(status_code=404, detail=e.message)
 
 
-@router.get(
-    "/{restaurant_id}",
+@router.post(
+    "/activate",
     summary="Returns the cart items for the given restaurant",
 )
-def get_cart(restaurant_id: ULID, x_token: Annotated[str, Header()]) -> Cart:
+def activate_cart(restaurant_id: ULID, x_token: Annotated[str, Header()]) -> Cart:
     """
-    Retrieve what from who.
+    Sets the active cart, deactivating the previous active cart if there was
+    one.
 
-    Args:
-        arg1: what it does
+    Query parameters:
+    - `restaurant_id` - the ID of the restaurant to activate
 
-    Returns:
-        what?
+    Returns the cart for the given restaurant, now the active cart
     """
     (user, *_) = guard_authorization(x_token, {"customer"})
-    return service.get_or_create_cart(user.id, maybe_ulid(restaurant_id))
+
+    try:
+        return service.activate_cart(user.id, maybe_ulid(restaurant_id))
+    except MissingValueException as e:
+        raise HTTPException(status_code=404, detail=e.message)
 
 
-# nts: how many carts can be *active* at a time?
-# current assumption -> nuke all other is_active for the carts
-# to false to activate just one
 @router.post(
-    "/{restaurant_id}/activate",
-    summary="Activates a cart for the given restaurant",
+    "/add",
+    summary="Updates the cart items for the given restaurant",
 )
-def activate_cart(restaurant_id: str, x_token: Annotated[str, Header()]) -> Cart:
+def add_item_to_cart(
+    payload: PostCartItemRequest, response: Response, x_token: Annotated[str, Header()]
+) -> CartItemResponse:
     """
-    Activate a cart while deactivating all other ones.
+    Add an item to the cart.
 
-    Args:
-        TBD.
-    Returns:
-        TBD.
+    When successful, returns the created cart item
+
+    Returns 400 if the item belongs to another restaurant or isn't active.
+    Returns 404 if the item does not exist.
     """
     (user, *_) = guard_authorization(x_token, {"customer"})
-    return service.activate_cart(
-        user.id, maybe_ulid(restaurant_id)
-    )  # nts: this is not in the service layer yet
+
+    try:
+        cart = service.add_item_to_cart(user.id, payload.menu_item_id, payload.quantity)
+        response.status_code = status.HTTP_201_CREATED
+        return cart.items[payload.menu_item_id]
+
+    except MissingValueException as e:
+        raise HTTPException(status_code=404, detail=e.message)
+    except ConstraintViolationException as e:
+        raise HTTPException(status_code=400, detail=e.message)
 
 
 @router.patch(
-    "/{restaurant_id}",
-    summary="Updates the cart items for the given restaurant",
+    "/{menu_item_id}",
+    summary="Update the quantity of a menu item in the cart",
 )
-def update_cart(
-    restaurant_id: str,
-    menu_item_id: str,
-    quantity: int,
-    x_token: Annotated[str, Header()],
+def update_cart_item(
+    menu_item_id: ULID, payload: PatchCartItemRequest, x_token: Annotated[str, Header()]
 ) -> Cart:
     """
-    Retrieve what from who.
+    Update a cart item, setting the quantity.
 
-    Args:
-        arg1: what it does
+    Path parameters:
+    - `menu_item_id` - ID of the menu item in the cart to update
 
-    Returns:
-        what?
+    Returns the updated, active cart
+
+    Returns 404 if no cart is active or if the menu item is not in the active
+    cart.
     """
     (user, *_) = guard_authorization(x_token, {"customer"})
 
     try:
-        return service.add_item_to_cart(
-            user.id, maybe_ulid(restaurant_id), maybe_ulid(menu_item_id), quantity
-        )
+        return service.update_cart_item(user.id, menu_item_id, payload.quantity)
     except MissingValueException as e:
-        raise HTTPException(status_code=404, detail=str(e))
+        raise HTTPException(status_code=404, detail=e.message)
 
 
 @router.delete(
-    "/{restaurant_id}",
-    summary="Deletes the cart for the given restaurant",
-)
-def clear_cart(restaurant_id: str, x_token: Annotated[str, Header()]) -> Cart:
-    """
-    Retrieve what from who.
-
-    Args:
-        arg1: what it does
-
-    Returns:
-        what?
-    """
-    (user, *_) = guard_authorization(x_token, {"customer"})
-    return service.clear_cart(user.id, maybe_ulid(restaurant_id))
-
-
-@router.delete(
-    "/{restaurant_id}/items/{menu_item_id}",
-    summary="Removes a specific item from the cart",
+    "/{menu_item_id}",
+    summary="Update the quantity of a menu item in the cart",
 )
 def remove_cart_item(
-    restaurant_id: str, menu_item_id: str, x_token: Annotated[str, Header()]
-) -> Cart:
+    menu_item_id: ULID,
+    response: Response,
+    x_token: Annotated[str, Header()],
+):
+    """
+    Removes an item from the cart
+
+    Path parameters:
+    - `menu_item_id` - ID of the menu item in the cart to remove
+
+    Returns 404 if the menu item is not in the cart.
+    """
     (user, *_) = guard_authorization(x_token, {"customer"})
-    return service.remove_item_from_cart(
-        user.id, maybe_ulid(restaurant_id), maybe_ulid(menu_item_id)
-    )
+
+    try:
+        service.remove_item_from_cart(user.id, menu_item_id)
+
+        response.status_code = status.HTTP_204_NO_CONTENT
+    except MissingValueException as e:
+        raise HTTPException(status_code=404, detail=e.message)

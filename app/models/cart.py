@@ -7,7 +7,7 @@ from .cart_item import CartItem
 
 
 class Cart(BaseModel):
-    updated_at: datetime
+    updated_at: int
     user_id: ULID
     id: ULID
     restaurant_id: ULID
