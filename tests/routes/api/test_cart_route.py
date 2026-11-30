@@ -1,93 +1,225 @@
-"""import pytest
+import pytest
+from fastapi import status
 from fastapi.testclient import TestClient
 from ulid import ULID
 
 from app import app
-from app.models.user import User
-from app.repositories.restaurant import restaurants as restaurant_repo
-from app.repositories.user import users as user_repo
-from app.services import menu as menu_service
-from app.services import menu_item as menu_item_service
-from app.services import restaurant as restaurant_service
-from app.services import user as user_service
-from app.services import session as session_service
+from app.exceptions import ConstraintViolationException, MissingValueException
 
 client = TestClient(app)
 
-# "AVeryStr0ngPassw0rd!" hashed
-password_hash = b"$2b$12$fuwt7LndvSSufxkgphaaEeLMD4/idE1ULAP2hqoOTWB9L2clq0DHO"
 
 @pytest.fixture
-def test_data():
-    user = user_service.register_user('test', 'test@example.com', 'password',
-    dangerously_set_password_hash=password_hash, role='customer')
-    session = session_service.log_in('test', 'AVeryStr0ngPassw0rd!')
-    restaurant = restaurant_service.create_restaurant(user.id, "Test Restaurant")
-    menu = menu_service.create_menu(str(restaurant.id), "Test Menu")
-    menu_item = menu_item_service.create_menu_item(str(menu.id), "Test Item", 5.00)
+def test_data(helpers):
+    full_restaurant1 = helpers.mock_full_restaurant()
+    full_restaurant2 = helpers.mock_full_restaurant()
+    customer = helpers.mock_user_and_session("customer")
 
-    yield (user, restaurant, menu_item, session)
+    yield {
+        "menu_items1": full_restaurant1["menu_items"],
+        "menu_items2": full_restaurant2["menu_items"],
+        "restaurant1": full_restaurant1["restaurant"],
+        "restaurant2": full_restaurant2["restaurant"],
+        "user": customer["user"],
+        "session": customer["session"],
+    }
 
-    menu_service.delete_menu(restaurant.id, menu.id)
-    restaurant_repo.delete(id=restaurant.id)
-    user_repo.delete(id=user.id)
+    helpers.wipe_repos("user", "role", "session", "restaurant", "menu", "cart", "order")
 
 
-def test_add_item_and_get_cart(test_data):
-    (_, restaurant, menu_item, session) = test_data
-
-    response = client.patch(
-        f"/api/carts/{restaurant.id}",
-        headers={'Content-Type': 'application/json', 'X-Token': session.token},
-        params={"menu_item_id": str(menu_item.id), "quantity": 2},
+def test_get_active_cart_with_no_active_cart(test_data):
+    response = client.get(
+        "/api/carts",
+        headers={"X-Token": test_data["session"].token},
     )
-    print(response.json())
+
+    assert response.status_code == status.HTTP_404_NOT_FOUND
+
+
+def test_activate_and_get_cart(test_data):
+    response = client.post(
+        f"/api/carts/activate?restaurant_id={test_data['restaurant1'].id}",
+        headers={"X-Token": test_data["session"].token},
+    )
+
+    assert response.status_code == status.HTTP_200_OK
+
+    response = client.get(
+        "/api/carts",
+        headers={"X-Token": test_data["session"].token},
+    )
+
+    assert response.status_code == status.HTTP_200_OK
+    assert response.json()["restaurant_id"] == test_data["restaurant1"].id
+
+
+def test_cannot_activate_restaurant_that_doesnt_exist(test_data):
+    response = client.post(
+        f"/api/carts/activate?restaurant_id={ULID()}",
+        headers={"X-Token": test_data["session"].token},
+    )
+
+    assert response.status_code == status.HTTP_404_NOT_FOUND
+
+
+def test_add_item_to_cart(test_data):
+    response = client.post(
+        f"/api/carts/activate?restaurant_id={test_data['restaurant1'].id}",
+        headers={"X-Token": test_data["session"].token},
+    )
     assert response.status_code == 200
 
-    get_response = client.get(
-        f"/api/carts/{restaurant.id}",
-        headers={'Content-Type': 'application/json', 'X-Token': session.token}
+    response = client.post(
+        "/api/carts/add",
+        headers={"X-Token": test_data["session"].token},
+        json={"menu_item_id": str(test_data["menu_items1"][0].id), "quantity": 2},
     )
-    assert get_response.status_code == 200
+    assert response.status_code == 201
 
-    cart_data = get_response.json()
-    assert str(menu_item.id) in cart_data["items"]
-    assert cart_data["items"][str(menu_item.id)]["quantity"] == 2
-
-
-def test_add_negative_quantity_fails(test_data):
-    (_, restaurant, menu_item, session) = test_data
-
-    response = client.patch(
-        f"/api/carts/{restaurant.id}",
-        headers={'Content-Type': 'application/json', 'X-Token': session.token},
-        params={"menu_item_id": str(menu_item.id), "quantity": -5},
+    response = client.post(
+        "/api/carts/add",
+        headers={"X-Token": test_data["session"].token},
+        json={"menu_item_id": str(test_data["menu_items1"][1].id), "quantity": 3},
     )
-    assert response.status_code in [400, 422]
 
-    get_response = client.get(
-        f"/api/carts/{restaurant.id}",
-        headers={'Content-Type': 'application/json', 'X-Token': session.token}
+    client.post(
+        "/api/carts/add",
+        headers={"X-Token": test_data["session"].token},
+        json={"menu_item_id": str(test_data["menu_items1"][0].id), "quantity": 4},
     )
-    if get_response.status_code == 200:
-        assert get_response.json()["items"] == {}
+
+    response = client.get(
+        "/api/carts/",
+        headers={"X-Token": test_data["session"].token},
+    )
+
+    cart_items = response.json()["items"]
+
+    assert len(cart_items) == 2
+    assert cart_items[str(test_data["menu_items1"][0].id)]["quantity"] == 6
+    assert cart_items[str(test_data["menu_items1"][1].id)]["quantity"] == 3
 
 
-def test_clear_cart(test_data):
-    (_, restaurant, menu_item, session) = test_data
+def test_add_cart_item_from_different_restaurant(test_data):
+    client.post(
+        f"/api/carts/activate?restaurant_id={test_data['restaurant1'].id}",
+        headers={"X-Token": test_data["session"].token},
+    )
+
+    response = client.post(
+        "/api/carts/add",
+        headers={"X-Token": test_data["session"].token},
+        json={"menu_item_id": str(test_data["menu_items2"][0].id), "quantity": 1},
+    )
+
+    assert response.status_code == status.HTTP_400_BAD_REQUEST
+
+
+def test_remove_cart_item(test_data):
+    menu_item_id = test_data["menu_items1"][0].id
+    client.post(
+        f"/api/carts/activate?restaurant_id={test_data['restaurant1'].id}",
+        headers={"X-Token": test_data["session"].token},
+    )
+
+    add_response = client.post(
+        "/api/carts/add",
+        headers={"X-Token": test_data["session"].token},
+        json={"menu_item_id": str(menu_item_id), "quantity": 2},
+    )
+
+    assert add_response.status_code == status.HTTP_201_CREATED
+
+    delete_response = client.delete(
+        f"/api/carts/{menu_item_id}",
+        headers={"X-Token": test_data["session"].token},
+    )
+
+    assert delete_response.status_code == status.HTTP_204_NO_CONTENT
+
+    get_request = client.get(
+        "/api/carts/",
+        headers={"X-Token": test_data["session"].token},
+    )
+    cart_items = get_request.json()["items"]
+    assert len(cart_items) == 0
+
+
+def test_remove_item_not_in_cart(test_data):
+    client.post(
+        f"/api/carts/activate?restaurant_id={test_data['restaurant1'].id}",
+        headers={"X-Token": test_data["session"].token},
+    )
+
+    delete_response = client.delete(
+        f"/api/carts/{ULID()}",
+        headers={"X-Token": test_data["session"].token},
+    )
+
+    assert delete_response.status_code == status.HTTP_404_NOT_FOUND
+
+
+def test_update_item_quantity(test_data):
+    menu_item_id = test_data["menu_items1"][0].id
+
+    client.post(
+        f"/api/carts/activate?restaurant_id={test_data['restaurant1'].id}",
+        headers={"X-Token": test_data["session"].token},
+    )
+
+    add_response = client.post(
+        "/api/carts/add",
+        headers={"X-Token": test_data["session"].token},
+        json={"menu_item_id": str(menu_item_id), "quantity": 1},
+    )
 
     client.patch(
-        f"/api/carts/{restaurant.id}",
-        headers={'Content-Type': 'application/json', 'X-Token': session.token},
-        params={"menu_item_id": str(menu_item.id), "quantity": 1},
+        "/api/carts/{add_response.json()['id']}",
+        headers={"X-Token": test_data["session"].token},
+        json={"quantity": 2},
     )
-    response = client.delete(f"/api/carts/{restaurant.id}")
-    assert response.status_code in [200, 204]
 
-    get_response = client.get(
-        f"/api/carts/{restaurant.id}",
-        headers={'Content-Type': 'application/json', 'X-Token': session.token}
+    get_request = client.get(
+        "/api/carts/",
+        headers={"X-Token": test_data["session"].token},
     )
-    if get_response.status_code == 200:
-        assert get_response.json()["items"] == {}
-"""
+
+    assert get_request.status_code == status.HTTP_200_OK
+    assert str(menu_item_id) in get_request.json()["items"]
+
+
+def test_add_negative_item_quantity_fails(test_data):
+    client.post(
+        f"/api/carts/activate?restaurant_id={test_data['restaurant1'].id}",
+        headers={"X-Token": test_data["session"].token},
+    )
+
+    add_response = client.post(
+        "/api/carts/add",
+        headers={"X-Token": test_data["session"].token},
+        json={"menu_item_id": str(test_data["menu_items1"][0].id), "quantity": -1},
+    )
+
+    assert add_response.status_code == status.HTTP_422_UNPROCESSABLE_CONTENT
+
+
+def test_update_negative_item_quantity_fails(test_data):
+    menu_item_id = test_data["menu_items1"][0].id
+    client.post(
+        f"/api/carts/activate?restaurant_id={test_data['restaurant1'].id}",
+        headers={"X-Token": test_data["session"].token},
+    )
+
+    client.post(
+        "/api/carts/add",
+        headers={"X-Token": test_data["session"].token},
+        json={"menu_item_id": str(menu_item_id), "quantity": 1},
+    )
+
+    patch_response = client.patch(
+        "/api/carts/{menu_item_id}",
+        headers={"X-Token": test_data["session"].token},
+        json={"quantity": -1},
+    )
+
+    assert patch_response.status_code == status.HTTP_422_UNPROCESSABLE_CONTENT

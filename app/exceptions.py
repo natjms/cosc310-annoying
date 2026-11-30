@@ -8,43 +8,48 @@ class AppBaseException(Exception):
         self.message = message
 
 
-"""
-A generic exception to be raised by when the user expected something but
-nothing was found. For example, if the user requested a restaurant by ID and
-the ID is valid, but no such restaurant exists.
-"""
-
-
 class MissingValueException(AppBaseException):
+    """
+    A generic exception to be raised by when the user expected something but
+    nothing was found. For example, if the user requested a restaurant by ID and
+    the ID is valid, but no such restaurant exists.
+    """
+
     pass
-
-
-"""
-An exception that indicates something conflicts with something else. For example,
-only one user can have a given username. If you attempt to create a second user
-with the same username, that may be well described by this exception
-"""
 
 
 class ResourceConflictException(AppBaseException):
+    """
+    An exception that indicates something conflicts with something else. For example,
+    only one user can have a given username. If you attempt to create a second user
+    with the same username, that may be well described by this exception
+    """
+
     pass
 
 
-"""
-Thrown when an actor has not been authenticated, and the attempted action
-requires authentication
-"""
+class ConstraintViolationException(AppBaseException):
+    """
+    An exception indicating that a rule defined by business logic has been
+    violated. Typically handled on the route layer as a 400 error
+    """
+
+    pass
 
 
 class AuthenticationException(AppBaseException):
+    """
+    Thrown when an actor has not been authenticated, and the attempted action
+    requires authentication
+    """
+
     pass
 
 
-"""
-Thrown when an actor has been authenticated, and the attempted action is not
-something for which they have been authorized
-"""
-
-
 class AuthorizationException(AppBaseException):
+    """
+    Thrown when an actor has been authenticated, and the attempted action is not
+    something for which they have been authorized
+    """
+
     pass
