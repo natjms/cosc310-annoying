@@ -4,6 +4,9 @@ from app.exceptions import MissingValueException
 from app.models import Role, RoleName
 from app.repositories import roles
 from app.repositories.repo import UniqueError
+
+# circular import !!!
+# as discussed by nat: this should probably not be so coupled
 from app.services import user as user_service
 
 
@@ -54,31 +57,31 @@ def user_has_role(user_id: ULID, role: RoleName) -> bool:
     return role in find_user_roles(user_id)
 
 
-def user_has_any_roles_of(user_id: ULID, roles: set[RoleName]) -> bool:
+def user_has_any_roles_of(user_id: ULID, req_roles: set[RoleName]) -> bool:
     """
-    Returns true if the user has at least one of the roles in the given set of
+    Returns true if the user has *at least one* of the roles in the given set of
     role requirements.
 
     - Raises MissingValueException if the user doesn't exist
     - Raises ValueError if the role requirement set is empty
     """
 
-    if len(roles) == 0:
+    if len(req_roles) == 0:
         raise ValueError("At least one role must be provided for authorization")
 
-    return len(roles.intersection(find_user_roles(user_id))) >= 1
+    return len(req_roles.intersection(find_user_roles(user_id))) >= 1
 
 
-def user_has_all_roles_of(user_id: ULID, roles: set[RoleName]) -> bool:
+def user_has_all_roles_of(user_id: ULID, req_roles: set[RoleName]) -> bool:
     """
-    Returns true if the user has at least one of the roles in the given set of
+    Returns true if the user has *all* of the roles in the given set of
     role requirements.
 
     - Raises MissingValueException if the user doesn't exist
     - Raises ValueError if the role requirement set is empty
     """
 
-    if len(roles) == 0:
+    if len(req_roles) == 0:
         raise ValueError("At least one role must be provided for authorization")
 
-    return len(roles.intersection(find_user_roles(user_id))) == len(roles)
+    return len(req_roles.intersection(find_user_roles(user_id))) == len(req_roles)
