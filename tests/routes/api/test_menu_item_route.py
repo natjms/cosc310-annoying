@@ -36,7 +36,7 @@ def test_create_with_missing_data(full_restaurant):
 
 def test_retrieve_all_missing_menu_returns_404(full_restaurant):
 
-    response = client.get(f"/api/menu-items/{full_restaurant['menu_item'].id}?menu={ULID()}")
+    response = client.get(f"/api/menu-items/{full_restaurant['menu_items'][0].id}?menu={ULID()}")
     assert response.status_code == 404
 
 
@@ -47,7 +47,7 @@ def test_retrieve_single_missing_menu_returns_404(full_restaurant):
 
 def test_update_menu_item(full_restaurant):
     update_response = client.patch(
-        f"/api/menu-items/{full_restaurant['menu_item'].id}?menu={full_restaurant['menu'].id}",
+        f"/api/menu-items/{full_restaurant['menu_items'][0].id}?menu={full_restaurant['menu'].id}",
         headers={"Content-Type": "application/json", "X-Token": full_restaurant['session'].token},
         json={
             "name": "New title",
@@ -56,14 +56,14 @@ def test_update_menu_item(full_restaurant):
 
     assert update_response.status_code == 200
 
-    response = client.get(f"/api/menu-items/{full_restaurant['menu_item'].id}?menu={full_restaurant['menu'].id}")
+    response = client.get(f"/api/menu-items/{full_restaurant['menu_items'][0].id}?menu={full_restaurant['menu'].id}")
     assert response.status_code == 200
     assert response.json()["name"] == "New title"
 
 
 def test_update_menu_item_with_invalid_price(full_restaurant):
     update_response = client.patch(
-        f"/api/menu-items/{full_restaurant['menu_item'].id}?menu={full_restaurant['menu'].id}",
+        f"/api/menu-items/{full_restaurant['menu_items'][0].id}?menu={full_restaurant['menu'].id}",
         headers={"Content-Type": "application/json", "X-Token": full_restaurant['session'].token},
         json={
             "price": -5.00,
@@ -76,7 +76,7 @@ def test_update_menu_item_with_invalid_price(full_restaurant):
 def test_update_menu_item_with_empty_string_is_idempotent(full_restaurant):
 
     update_response = client.patch(
-        f"/api/menu-items/{full_restaurant['menu_item'].id}?menu={full_restaurant['menu'].id}",
+        f"/api/menu-items/{full_restaurant['menu_items'][0].id}?menu={full_restaurant['menu'].id}",
         headers={"Content-Type": "application/json", "X-Token": full_restaurant['session'].token},
         json={
             "name": "",
@@ -85,5 +85,5 @@ def test_update_menu_item_with_empty_string_is_idempotent(full_restaurant):
 
     assert update_response.status_code == 200
 
-    retrieve_response = client.get(f"/api/menu-items/{full_restaurant['menu_item'].id}?menu={full_restaurant['menu'].id}")
-    assert retrieve_response.json()["name"] == full_restaurant['menu_item'].name
+    retrieve_response = client.get(f"/api/menu-items/{full_restaurant['menu_items'][0].id}?menu={full_restaurant['menu'].id}")
+    assert retrieve_response.json()["name"] == full_restaurant['menu_items'][0].name

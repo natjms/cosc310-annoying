@@ -49,14 +49,18 @@ class Helpers:
         session = data['session']
         restaurant = restaurant_service.create_restaurant(user.id, "Test Restaurant")
         menu = menu_service.create_menu(restaurant.id, "Test Menu")
-        menu_item = menu_item_service.create_menu_item(menu.id, "Test Menu Item", 5.00)
+        menu_items = [
+            menu_item_service.create_menu_item(menu.id, "Test Menu Item 1", 5.00),
+            menu_item_service.create_menu_item(menu.id, "Test Menu Item 2", 5.00),
+            menu_item_service.create_menu_item(menu.id, "Test Menu Item 3", 5.00)
+        ]
 
         return {
             "user": user,
             "session": session,
             "restaurant": restaurant,
             "menu": menu,
-            "menu_item": menu_item,
+            "menu_items": menu_items,
         }
 
     @staticmethod

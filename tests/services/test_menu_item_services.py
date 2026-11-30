@@ -33,13 +33,13 @@ def test_cannot_get_menu_item_that_doesnt_exist(full_restaurant):
 def test_get_all_menu_items_actually_adds_items(full_restaurant):
     all_menu_items = menu_item_service.get_all_menu_items(full_restaurant["menu"].id)
 
-    assert len(all_menu_items) == 1
+    assert len(all_menu_items) == 3
 
     created_menu_item = menu_item_service.create_menu_item(full_restaurant["menu"].id, "Test Item", 5.00)
     all_menu_items = menu_item_service.get_all_menu_items(full_restaurant["menu"].id)
 
-    assert len(all_menu_items) == 2
-    assert all_menu_items[1].name == "Test Item"
+    assert len(all_menu_items) == 4
+    assert all_menu_items[3].name == "Test Item"
 
 
 def test_cannot_update_nonexistant_menu_item(full_restaurant):
