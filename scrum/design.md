@@ -252,66 +252,72 @@ All endpoints will return 500 if an unhandled exception is raised in the backend
                 Responses:
                     200: the session is deleted.
                     401: the authorization token is missing or expired.
-
-
-FROM HERE BELOW IS NOT FINISHED. WE NEED TO ACCOUNT FOR 1 CART PER USER PER RESTAURANT.
-
-/carts
-    GET
-        Summary: get the current user's active cart.
-        Headers: authorization.
-        Responses:
-            200: the active cart is returned.
-            401: the authorization token is missing or expired.
-            404: the user has no active cart.
-    PATCH
-        Summary: update the current user's active cart.
-        Headers: authorization.
-        Body: PatchCartRequest.
-        Responses:
-            200: the cart is updated and returned.
-            401: the authorization token is missing or expired.
-            404: the user has no active cart.
-            422: the PatchCartRequest is malformed.
-    DELETE
-        Summary: clear the current user's active cart.
-        Headers: authorization.
-        Responses:
-            204: the active cart is cleared.
-            401: the authorization token is missing or expired.
-            404: the user has no active cart.
-    /{restaurant id}
+    /carts
         GET
-            Summary: get the items in the current user's cart for a restaurant.
+            Summary: get the current user's active cart.
             Headers: authorization.
             Responses:
-                200: the cart for that restaurant is returned.
+                200: the active cart is returned.
                 401: the authorization token is missing or expired.
-                404: the restaurant does not exist.
-        PATCH
-            Summary: update the current user's cart for a restaurant.
-            Headers: authorization.
-            Body: PatchCartRequest.
-            Responses:
-                200: the cart is updated and returned.
-                401: the authorization token is missing or expired.
-                404: the restaurant does not exist.
-                422: the PatchCartRequest is malformed.
+                403: user is not a customer
+                404: the user has no active cart.
         DELETE
-            Summary: clear the current user's cart for a restaurant.
+            Summary: clear the current user's active cart.
             Headers: authorization.
             Responses:
-                204: the cart is cleared.
+                204: the active cart is cleared.
                 401: the authorization token is missing or expired.
-                404: the restaurant does not exist.
+                403: user is not a customer
+                404: the user has no active cart.
+        /add
+            POST
+                Summary: add a menu item to the cart, or increase its quantity
+                Headers: authorization.
+                Body: PostCartItemRequest
+                Responses:
+                    201: a new cart item has been added.
+                    400: constraint on cart item violated.
+                    401: the authorization token is missing or expired.
+                    403: user is not a customer
+                    404: no active cart.
+                    422: validation failed (e.g. negative quantity item).
         /activate
             POST
                 Summary: make the cart for a restaurant the user's active cart.
                 Headers: authorization.
+                Parameters: restaurant_id
                 Responses:
-                    200: the cart is now active and is returned.
+                    200: the cart is now active.
                     401: the authorization token is missing or expired.
+                    403: user is not a customer
                     404: the restaurant does not exist.
+        /{cart_item_id}
+            PATCH
+                Summary: update quantity of cart item
+                Headers: authorization
+                Body: PatchCartItemRequest
+                Responses:
+                    200: item updated.
+                    401: the authorization token is missing or expired.
+                    403: user is not a customer
+                    404: cart item does not exist.
+                    422: validation failed (e.g. negative quantity item).
+            DELETE
+                Summary: remove item from cart
+                Headers: authorization
+                Responses:
+                    204: item removed
+                    401: the authorization token is missing or expired.
+                    403: user is not a customer
+                    404: cart item does not exist.
+            GET
+                Summary: get a single cart item
+                Headers: authorization
+                Responses:
+                    200: item returned
+                    401: the authorization token is missing or expired.
+                    403: user is not a customer
+                    404: item not in the cart
 
 NOT /api!
 
