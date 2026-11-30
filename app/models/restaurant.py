@@ -23,7 +23,7 @@ class Restaurant(BaseModel):
 
 
 class PostRestaurantRequest(BaseModel):
-    owner_id: str
+    owner_id: ULID
     name: str
 
 

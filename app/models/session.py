@@ -2,6 +2,8 @@ from pydantic import BaseModel
 from ulid import ULID
 
 from app.models.role import RoleName
+
+# nts: coupling
 from app.models.user import UserResponse
 
 

@@ -13,7 +13,7 @@ class MenuItem(BaseModel):
     id: ULID
     name: str
     price: float
-    is_active: bool
+    is_active: bool = True
 
 
 class PostMenuItemRequest(BaseModel):
@@ -24,3 +24,4 @@ class PostMenuItemRequest(BaseModel):
 class PatchMenuItemRequest(BaseModel):
     name: Annotated[str | None, AfterValidator(v.coerce_empty_string_to_none)] = None
     price: Annotated[float | None, AfterValidator(v.positive_float)] = None
+    is_active: bool | None = None
