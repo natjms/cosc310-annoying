@@ -36,11 +36,14 @@ at `example.env`. Before running the application you must copy this file to
 cp example.env .env
 ```
 
-To make development easier, the backend prints what data directory was passed to it on startup,
+To make development easier, the backend prints what data directory was passed (through the env) to it on startup,
 and `.env.dev` can be created to set the location of an alternative data directory, similar to `example.env` above.
 
-Note: eventually the application will provide a way to generate initial representative data.
-In the meantime, you will have to manually keep track of your changes, if any, to the repsentative data.
+Note: The application provides a way in the form of a file called `regen-data.py`.
+This file generates initial representative data.
+Any contributors are expected to keep track of their changes,
+if any, to the repsentative data.
+
 
 
 ## How to start the application
@@ -79,7 +82,10 @@ Change the above URL as necessary, and ensure data is present in `data/`. Refer 
 It is exposed by default. The path is `127.0.0.1:8000/docs`
 
 ## Location of bundled data
-Assuming '/' is the project root diretory: `/data/`
+Assuming '/' is the project root diretory: `/data/`. `regen-data.py` can be used to restore this if necessary, 
+however the folder and a .env file pointing to it must exist beforehand, 
+and everything except the users will be appended so it is possible to
+end up with duplicate copies.
 
 ## How to run tests
 run: `python -m pytest --doctest-modules` from the project root
