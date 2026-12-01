@@ -2,6 +2,7 @@ from fastapi import APIRouter
 
 from .auth import router as auth_router
 from .cart import router as cart_router
+from .checkout import router as checkout_router
 from .menu import router as menu_router
 from .menu_item import router as menu_item_router
 from .order import router as order_router
@@ -21,3 +22,4 @@ api_router.include_router(menu_item_router)
 api_router.include_router(cart_router)
 api_router.include_router(menu_router)
 api_router.include_router(order_router)
+api_router.include_router(checkout_router)
