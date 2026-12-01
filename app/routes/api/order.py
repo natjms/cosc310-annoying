@@ -4,12 +4,12 @@ from fastapi import APIRouter, Depends, Header, HTTPException
 from pydantic import BaseModel
 from ulid import ULID
 
-from app.auth import guard_authorization
 from app.exceptions import MissingValueException
 from app.models.order import Order
 from app.models.session import Session
 from app.models.user import User
 from app.services import order as service
+from app.services.auth import guard_authorization
 from app.services.utils import maybe_ulid
 
 router = APIRouter()
