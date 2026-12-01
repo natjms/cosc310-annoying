@@ -15,3 +15,4 @@ class OrderItem(BaseModel):
     menu_item_id: ULID
     quantity: int
     price_at_order_time: float
+    name_at_order_time: str

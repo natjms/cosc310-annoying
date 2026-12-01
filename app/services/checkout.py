@@ -40,6 +40,7 @@ def checkout(user_id: ULID) -> Order:
             menu_item_id=cart_item.menu_item_id,
             quantity=cart_item.quantity,
             price_at_order_time=menu_item.price,
+            name_at_order_time=menu_item.name
         )
 
         order_items[menu_item.id] = order_item

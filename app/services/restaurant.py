@@ -1,5 +1,3 @@
-from abc import update_abstractmethods
-
 from ulid import ULID
 
 from app.exceptions import MissingValueException
@@ -40,13 +38,12 @@ def search_restaurants(query: str) -> list[Restaurant]:
 
 
 def update_restaurant(restaurant_id: str, data: dict) -> Restaurant:
+    data = {k: v for k, v in data.items() if v is not None}
     if "owner_id" in data:
         try:
             user = users.unique(id=data["owner_id"])
         except UniqueError:
             raise MissingValueException("No user with the given ID exists")
-
-    data = {k: v for k, v in data.items() if v is not None}
     return restaurants.update(id=restaurant_id, **data)
 
 
