@@ -64,7 +64,6 @@ def cancel_order(user_id: ULID, order_id: ULID) -> Order:
     return orders.update(updated_at=datetime.now(UTC), id=order_id, status="cancelled")
 
 
-# ideally only updates the state
 def update_order(user_id: ULID, order_id: ULID, **kwargs) -> Order:
     get_order_by_id(user_id, order_id)
     return orders.update(updated_at=datetime.now(UTC), id=order_id, **kwargs)

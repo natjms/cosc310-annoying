@@ -32,8 +32,6 @@ def log_in(credential: str, password_plaintext: str) -> Session:
     if not user.is_active:
         raise AuthenticationException("cannot log into a deactivated account")
 
-    # duplicate check (ln:37)
-    # this already calls find_user_by_credential
     if user_service.validate_credentials(credential, password_plaintext):
         session_token = secrets.token_hex(SESSION_TOKEN_BYTES)
         sessions.create(

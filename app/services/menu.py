@@ -16,7 +16,7 @@ def create_menu(restaurant_id: ULID, name: str) -> Menu:
     return menus.create(restaurant_id=restaurant.id, name=name)
 
 
-def delete_menu(menu_id: ULID | str) -> Menu:
+def deactivate_menu(menu_id: ULID | str) -> Menu:
     return menus.update(is_active=False)
 
 
