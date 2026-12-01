@@ -116,11 +116,18 @@ def get_order_by_id(order_id: ULID, x_token: Annotated[str, Header()]):
 
 @router.get(
     "/{order_id}/status",
-    summary="Cancels a single order by id for the current user",
+    summary="Get the status of a particular order",
 )
-def change_order_status(
+def get_order_status(
     payload: PatchOrderRequest, order_id: ULID, x_token: Annotated[str, Header()]
 ) -> dict[str, OrderStatus]:
+    """
+    Return the status of a particular order
+
+    A user is allowed to access an order under two conditions:
+    - It is their own order
+    - They own the restaurant at which the order has been placed
+    """
     (user, *_) = guard_authorization(x_token, {"customer", "restaurateur"})
 
     try:
@@ -134,7 +141,7 @@ def change_order_status(
 
 @router.patch(
     "/{order_id}/status",
-    summary="Cancels a single order by id for the current user",
+    summary="Update the status of an order",
 )
 def change_order_status(
     payload: PatchOrderRequest, order_id: ULID, x_token: Annotated[str, Header()]
@@ -162,7 +169,7 @@ def change_order_status(
 
 @router.post(
     "/{order_id}/cancel",
-    summary="Cancels a single order by id for the current user",
+    summary="Cancel a specific order",
 )
 def cancel_order(order_id: ULID, x_token: Annotated[str, Header()]) -> Order:
     """
