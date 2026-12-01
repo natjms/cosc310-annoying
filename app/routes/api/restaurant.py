@@ -3,7 +3,6 @@ from typing import Annotated
 from fastapi import APIRouter, Header, HTTPException, Response, status
 from pydantic import BaseModel
 
-from app.auth import guard_authorization
 from app.exceptions import MissingValueException
 from app.models.menu import Menu, PostMenuRequest
 from app.models.restaurant import (
@@ -20,6 +19,7 @@ from app.services.restaurant import (
     list_all_restaurants,
     update_restaurant,
 )
+from app.services.auth import guard_authorization
 from app.services.restaurant import (
     delete_restaurant as delete_restaurant_service,
 )
