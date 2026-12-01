@@ -12,9 +12,6 @@ from app.models.role import RoleName
 from app.models.user import User
 from app.repositories.repo import UniqueError
 from app.repositories.user import users
-
-# circular import !!!
-# as discussed by nat: this should probably not be so coupled
 from app.services import role as role_service
 
 

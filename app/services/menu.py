@@ -1,5 +1,3 @@
-# nts: why is this file so sparse on raising errors?
-
 from ulid import ULID
 
 from app.exceptions import MissingValueException
@@ -25,13 +23,6 @@ def create_menu(restaurant_id: ULID, name: str) -> Menu:
     return menus.create(restaurant_id=restaurant_id, name=name)
 
 
-# nts: this doesn't care for carts/orders
-# which can summon ghost carts/orders
-# they haunt you with a price
-# but can't show you the actual items you ordered
-# grim.
-def annul_menu(menu_id: ULID | str) -> None:
-    menus.delete(id=menu_id)
 
 
 # nts: name should be changed;
@@ -47,7 +38,5 @@ def get_menu_by_id(menu_id: ULID | str) -> Menu:
         raise MissingValueException("selected menu does not exist")
 
 
-# nts:
-# should this not do a check for None like the other update_whatever functions do
 def update_menu(menu_id: ULID | str, updates: dict) -> Menu:
     return menus.update(id=menu_id, **updates)

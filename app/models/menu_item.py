@@ -24,4 +24,3 @@ class PostMenuItemRequest(BaseModel):
 class PatchMenuItemRequest(BaseModel):
     name: Annotated[str | None, AfterValidator(v.coerce_empty_string_to_none)] = None
     price: Annotated[float | None, AfterValidator(v.positive_float)] = None
-    is_active: bool | None = None

@@ -4,9 +4,6 @@ from app.exceptions import MissingValueException
 from app.models import Role, RoleName
 from app.repositories import roles
 from app.repositories.repo import UniqueError
-
-# circular import !!!
-# as discussed by nat: this should probably not be so coupled
 from app.services import user as user_service
 
 
