@@ -13,7 +13,7 @@ class MenuItem(BaseModel):
     id: ULID
     name: str
     price: float
-    is_active: bool
+    is_active: bool = True
 
 
 class PostMenuItemRequest(BaseModel):

@@ -5,7 +5,7 @@ from pydantic import AfterValidator, BaseModel
 from ulid import ULID
 
 import app.validators as v
-from app.auth import guard_authentication, guard_authorization
+from app.auth import guard_authorization
 from app.exceptions import MissingValueException
 from app.models.cart import Cart
 from app.models.cart_item import CartItem
@@ -108,9 +108,6 @@ def get_cart(restaurant_id: ULID, x_token: Annotated[str, Header()]) -> Cart:
     return service.get_or_create_cart(user.id, maybe_ulid(restaurant_id))
 
 
-# nts: how many carts can be *active* at a time?
-# current assumption -> nuke all other is_active for the carts
-# to false to activate just one
 @router.post(
     "/{restaurant_id}/activate",
     summary="Activates a cart for the given restaurant",
@@ -125,9 +122,7 @@ def activate_cart(restaurant_id: str, x_token: Annotated[str, Header()]) -> Cart
         TBD.
     """
     (user, *_) = guard_authorization(x_token, {"customer"})
-    return service.activate_cart(
-        user.id, maybe_ulid(restaurant_id)
-    )  # nts: this is not in the service layer yet
+    return service.activate_cart(user.id, maybe_ulid(restaurant_id))
 
 
 @router.patch(

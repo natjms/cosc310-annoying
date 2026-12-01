@@ -1,5 +1,3 @@
-from abc import update_abstractmethods
-
 from ulid import ULID
 
 from app.exceptions import MissingValueException

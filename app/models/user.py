@@ -11,7 +11,7 @@ class User(BaseModel):
     username: str
     email: str
     password_hash: bytes
-    is_active: bool
+    is_active: bool = True
 
 
 class UserResponse(BaseModel):
