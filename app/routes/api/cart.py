@@ -48,7 +48,7 @@ def get_active_cart(x_token: Annotated[str, Header()]) -> Cart:
     "/",
     summary="Clears the current active cart for the current restaurant",
 )
-def clear_active_cart(x_token: Annotated[str, Header()], response=Response):
+def clear_active_cart(x_token: Annotated[str, Header()], response: Response):
     """
     Remove all items from the active cart.
 
