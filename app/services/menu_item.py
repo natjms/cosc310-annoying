@@ -68,9 +68,6 @@ def create_menu_item(menu_id: str, name: str, price: float) -> MenuItem:
         raise MissingValueException("The requested menu does not exist")
 
 
-# nts: this doesn't care for carts/orders
-# which can summon ghost carts/orders
-# they haunt you with a price
 # but can't show you the actual items you ordered
 # grim.
 def delete_menu_item(menu_id: str, menu_item_id: str) -> None:

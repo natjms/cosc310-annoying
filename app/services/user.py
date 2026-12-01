@@ -97,7 +97,6 @@ def register_user(
     return user
 
 
-# nts: why does this function not check for conflicts like the above one?
 def update_user(user_id: ULID, change_set: dict) -> User:
     user = find_user_by_id(user_id)
     change_set = {k: v for k, v in change_set.items() if v is not None}
@@ -124,8 +123,6 @@ def validate_credentials(username_or_email: str, password_plaintext: str) -> boo
     return bcrypt.checkpw(password_plaintext.encode("utf-8"), user.password_hash)
 
 
-# nts: same dangling issue as delete menu. 
-# this should do some sort of cleanup
 def delete_user(user_id: ULID) -> None:
     find_user_by_id(user_id)
     users.delete(id=user_id)

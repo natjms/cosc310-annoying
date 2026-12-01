@@ -16,13 +16,10 @@ class CartItem(BaseModel):
     quantity: int
 
 
-# nts: why are quantities float.
-# menu_item_id should be ULID
 class PostCartItemRequest(BaseModel):
     menu_item_id: Annotated[str | None, AfterValidator(v.nonempty_string)]
     quantity: Annotated[float | None, AfterValidator(v.positive_int)]
 
 
-# nts: float quantities
 class PatchCartItemRequest(BaseModel):
     quantity: Annotated[float | None, AfterValidator(v.positive_int)] = None

@@ -1,5 +1,5 @@
 import contextlib
-import datetime  # nts: import UTC
+import datetime
 import secrets
 
 from ulid import ULID
@@ -11,14 +11,7 @@ from app.repositories.repo import UniqueError
 from app.services import user as user_service
 
 SESSION_DURATION = datetime.timedelta(hours=1)
-# nts: this means token_hex with this constant is
-# going to be 256 characters
 SESSION_TOKEN_BYTES = 128
-
-
-# nts: is this function necessary? it's not even used
-def _current_timestamp_utc() -> int:
-    return (datetime.utcnow() - datetime(1970, 1, 1)).total_seconds()
 
 
 def find_session(session_token: str) -> Session:
@@ -30,12 +23,7 @@ def find_session(session_token: str) -> Session:
         )
 
 
-# nts: nothing sweeps the sessions (sessions.json gets super large with time)
-# also, 'please verify your credentials' gives away the information that
-# an account *does* infact exist, and should be consistent with the exception for
-# the user not existing entirely.
 def log_in(credential: str, password_plaintext: str) -> Session:
-    # nts: duplicate check (ln:46)
     try:
         user = user_service.find_user_by_credential(credential)
     except MissingValueException:
@@ -61,9 +49,6 @@ def log_in(credential: str, password_plaintext: str) -> Session:
         raise AuthenticationException("please verify your credentials and try again")
 
 
-# nts: documentation required.
-# also should handle the case of the
-# session being already expired.
 def log_out(session_token: str) -> None:
     session = find_session(session_token)
     sessions.delete(id=session.id)
@@ -83,7 +68,6 @@ def session_is_valid(session_token: str) -> bool:
     if session is None:
         return False
 
-    # nts: this also needs to suppress MissingValueException
     user = user_service.find_user_by_id(session.user_id)
     if not user.is_active:
         return False

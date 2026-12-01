@@ -19,8 +19,7 @@ def get_cart(user_id: ULID, restaurant_id: ULID) -> Cart:
 
 
 def get_or_create_cart(user_id: ULID, restaurant_id: ULID) -> Cart:
-    # nts: this shouldn't use unique;
-    # should be redone using select
+
     try:
         return carts.unique(user_id=user_id, restaurant_id=restaurant_id)
     except UniqueError:
@@ -53,7 +52,6 @@ def activate_cart(user_id: ULID, restaurant_id: ULID) -> Cart:
     return target_cart
 
 
-# nts: this only increments
 def add_item_to_cart(
     user_id: ULID, restaurant_id: ULID, menu_item_id: ULID, quantity: int
 ) -> Cart:
@@ -80,8 +78,6 @@ def add_item_to_cart(
     return carts.update(id=cart.id, items=cart.items, updated_at=datetime.now(UTC))
 
 
-# nts: this is an upsert.
-# probably shouldn't remain that way?
 def update_cart_item(
     user_id: ULID, restaurant_id: ULID, menu_item_id: ULID, quantity: int
 ) -> Cart:
