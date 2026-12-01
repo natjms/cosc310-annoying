@@ -66,7 +66,7 @@ def clear_active_cart(x_token: Annotated[str, Header()], response: Response):
 
 @router.post(
     "/activate",
-    summary="Returns the cart items for the given restaurant",
+    summary="Activate a restaurant's cart",
 )
 def activate_cart(restaurant_id: ULID, x_token: Annotated[str, Header()]) -> Cart:
     """
@@ -88,7 +88,7 @@ def activate_cart(restaurant_id: ULID, x_token: Annotated[str, Header()]) -> Car
 
 @router.post(
     "/add",
-    summary="Updates the cart items for the given restaurant",
+    summary="Add an item to the active cart",
 )
 def add_item_to_cart(
     payload: PostCartItemRequest, response: Response, x_token: Annotated[str, Header()]
@@ -116,7 +116,7 @@ def add_item_to_cart(
 
 @router.patch(
     "/{menu_item_id}",
-    summary="Update the quantity of a menu item in the cart",
+    summary="Update the quantity of a menu item in the active cart",
 )
 def update_cart_item(
     menu_item_id: ULID, payload: PatchCartItemRequest, x_token: Annotated[str, Header()]
@@ -142,7 +142,7 @@ def update_cart_item(
 
 @router.delete(
     "/{menu_item_id}",
-    summary="Update the quantity of a menu item in the cart",
+    summary="Remove item from the cart",
 )
 def remove_cart_item(
     menu_item_id: ULID,
