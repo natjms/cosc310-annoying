@@ -6,6 +6,8 @@ from dotenv import find_dotenv, load_dotenv
 
 load_dotenv("tests/.env.test")
 
+from app.services import cart as cart_service  # noqa: E402
+from app.services import checkout as checkout_service  # noqa: E402
 from app.services import menu as menu_service  # noqa: E402
 from app.services import menu_item as menu_item_service  # noqa: E402
 from app.services import restaurant as restaurant_service  # noqa: E402
@@ -65,6 +67,29 @@ class Helpers:
         }
 
     @staticmethod
+    def mock_full_checkout():
+        full_restaurant = Helpers.mock_full_restaurant()
+        customer = Helpers.mock_user_and_session("customer")
+        cart_service.activate_cart(
+            customer["user"].id, full_restaurant["restaurant"].id
+        )
+        cart_service.add_item_to_cart(
+            customer["user"].id, full_restaurant["menu_items"][0].id, 1
+        )
+        order1 = checkout_service.checkout(customer["user"].id)
+
+        cart_service.add_item_to_cart(
+            customer["user"].id, full_restaurant["menu_items"][1].id, 1
+        )
+        order2 = checkout_service.checkout(customer["user"].id)
+
+        return {
+            "full_restaurant": full_restaurant,
+            "customer": customer,
+            "orders": [order1, order2],
+        }
+
+    @staticmethod
     def wipe_repos(*repo_names):
         for repo_name in repo_names:
             repo = getattr(
@@ -86,6 +111,18 @@ def user():
 
 
 @pytest.fixture
+def customer():
+    yield Helpers.mock_user_and_session("customer")
+    Helpers.wipe_repos("user", "role", "session")
+
+
+@pytest.fixture
 def full_restaurant():
     yield Helpers.mock_full_restaurant()
     Helpers.wipe_repos("user", "session", "role", "restaurant", "menu")
+
+
+@pytest.fixture
+def full_checkout():
+    yield Helpers.mock_full_checkout()
+    Helpers.wipe_repos("user", "session", "role", "restaurant", "menu", "order", "cart")
