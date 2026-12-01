@@ -44,8 +44,10 @@ def update_menu_item_by_id(
         }
         updated_menu_items[maybe_ulid(menu_item_id)] = MenuItem(**updated_item)
 
-        menus.update(id=menu_id, items=updated_menu_items)
-        return menus.unique(id=menu_id).items[maybe_ulid(menu_item_id)]
+        return menus.update(id=menu_id, items=updated_menu_items).items[
+            maybe_ulid(menu_item_id)
+        ]
+
     except KeyError:
         raise MissingValueException("Menu item cannot be found")
     except UniqueError:
@@ -61,8 +63,7 @@ def create_menu_item(menu_id: str, name: str, price: float) -> MenuItem:
         updated_menu_items[new_id] = MenuItem(
             name=name, price=price, id=new_id, is_active=True
         )
-        menus.update(id=menu_id, items=updated_menu_items)
-        return menus.unique(id=menu_id).items[new_id]
+        return menus.update(id=menu_id, items=updated_menu_items).items[new_id]
     except UniqueError:
         raise MissingValueException("The requested menu does not exist")
 
@@ -78,9 +79,20 @@ def delete_menu_item(menu_id: str, menu_item_id: str) -> None:
             del updated_menu_items[item_ulid]
             menus.update(id=menu_id, items=updated_menu_items)
         else:
-            raise MissingValueException("Menu item not found in this menu")
+            raise MissingValueException("menu item not found in this menu")
 
     except UniqueError:
-        raise MissingValueException("Menu doesn't exist")
+        raise MissingValueException("menu doesn't exist")
     except KeyError:
-        raise MissingValueException("Menu item can't be found")
+        raise MissingValueException("menu item can't be found")
+
+
+def find_item_in_restaurant(
+    restaurant_id: ULID, menu_item_id: ULID
+) -> tuple[Menu, MenuItem] | None:
+    restaurant_menus = menus.select(restaurant_id=restaurant_id)
+    target_menu = None
+    for m in restaurant_menus:
+        if menu_item_id in m.items:
+            return m, m.items[menu_item_id]
+    return None

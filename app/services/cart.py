@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import UTC, datetime
 
 from ulid import ULID
 
@@ -8,16 +8,23 @@ from app.models.cart_item import CartItem
 from app.repositories.cart import carts
 from app.repositories.menu import menus
 from app.repositories.repo import UniqueError
+from app.services.menu_item import find_item_in_restaurant
 
-from .utils import maybe_ulid
+
+def get_cart(user_id: ULID, restaurant_id: ULID) -> Cart:
+    try:
+        return carts.unique(user_id=user_id, restaurant_id=restaurant_id)
+    except MissingValueException:
+        raise MissingValueException("no cart was found.")
 
 
 def get_or_create_cart(user_id: ULID, restaurant_id: ULID) -> Cart:
+
     try:
         return carts.unique(user_id=user_id, restaurant_id=restaurant_id)
     except UniqueError:
         return carts.create(
-            user_id=user_id, restaurant_id=restaurant_id, updated_at=datetime.now()
+            user_id=user_id, restaurant_id=restaurant_id, updated_at=datetime.now(UTC)
         )
 
 
@@ -35,41 +42,40 @@ def get_active_cart(user_id: ULID) -> Cart:
 
 
 def activate_cart(user_id: ULID, restaurant_id: ULID) -> Cart:
-    user_carts = carts.select(user_id=user_id)
-    for c in user_carts:
-        if c.is_active:
-            carts.update(id=c.id, is_active=False)
     target_cart = get_or_create_cart(user_id, restaurant_id)
-    return carts.update(id=target_cart.id, is_active=True)
+    user_carts = carts.select(user_id=user_id, is_active=True)
+    for c in user_carts:
+        if c.id != target_cart.id:
+            carts.update(id=c.id, is_active=False)
+    if not target_cart.is_active:
+        target_cart = carts.update(id=target_cart.id, is_active=True)
+    return target_cart
 
 
 def add_item_to_cart(
     user_id: ULID, restaurant_id: ULID, menu_item_id: ULID, quantity: int
 ) -> Cart:
-    cart = get_or_create_cart(user_id, restaurant_id)
+    if quantity <= 0:
+        raise ValueError("quantity can't be negative.")
 
-    # Find the menu containing this item
-    restaurant_menus = menus.select(restaurant_id=restaurant_id)
-    target_menu = None
-    for m in restaurant_menus:
-        if menu_item_id in m.items:
-            target_menu = m
-            break
+    cart = activate_cart(user_id, restaurant_id)
 
-    if not target_menu:
-        raise MissingValueException("Menu item not found in this restaurant")
+    # returns tuple(menu.menuitem)
+    find_item = find_item_in_restaurant(restaurant_id, menu_item_id)
+    if find_item is None:
+        raise MissingValueException("menu item not found in this restaurant")
+    target_menu, _ = find_item
 
     if menu_item_id in cart.items:
         cart.items[menu_item_id].quantity += quantity
     else:
-        new_id = ULID()
         cart.items[menu_item_id] = CartItem(
-            id=new_id,
+            id=ULID(),
             menu_id=target_menu.id,
             menu_item_id=menu_item_id,
             quantity=quantity,
         )
-    return carts.update(id=cart.id, items=cart.items, updated_at=datetime.now())
+    return carts.update(id=cart.id, items=cart.items, updated_at=datetime.now(UTC))
 
 
 def update_cart_item(
@@ -84,17 +90,12 @@ def update_cart_item(
         if menu_item_id in cart.items:
             cart.items[menu_item_id].quantity = quantity
         else:
-            # Find the menu containing this item
-            restaurant_menus = menus.select(restaurant_id=restaurant_id)
-            target_menu = None
-            for m in restaurant_menus:
-                if menu_item_id in m.items:
-                    target_menu = m
-                    break
+            find_item = find_item_in_restaurant(restaurant_id, menu_item_id)
+            if find_item is None:
+                raise MissingValueException("menu item not found in this restaurant")
 
-            if not target_menu:
-                raise MissingValueException("Menu item not found in this restaurant")
-
+            # returns tuple(menu.menuitem)
+            target_menu, _ = find_item
             cart.items[menu_item_id] = CartItem(
                 id=ULID(),
                 menu_id=target_menu.id,
@@ -102,12 +103,12 @@ def update_cart_item(
                 quantity=quantity,
             )
 
-    return carts.update(id=cart.id, items=cart.items, updated_at=datetime.now())
+    return carts.update(id=cart.id, items=cart.items, updated_at=datetime.now(UTC))
 
 
 def clear_cart(user_id: ULID, restaurant_id: ULID) -> Cart:
     cart = get_or_create_cart(user_id=user_id, restaurant_id=restaurant_id)
-    return carts.update(id=cart.id, items={}, updated_at=datetime.now())
+    return carts.update(id=cart.id, items={}, updated_at=datetime.now(UTC))
 
 
 def remove_item_from_cart(
@@ -116,4 +117,4 @@ def remove_item_from_cart(
     cart = get_or_create_cart(user_id, restaurant_id)
     if menu_item_id in cart.items:
         del cart.items[menu_item_id]
-    return carts.update(id=cart.id, items=cart.items, updated_at=datetime.now())
+    return carts.update(id=cart.id, items=cart.items, updated_at=datetime.now(UTC))
