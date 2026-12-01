@@ -186,26 +186,44 @@ All endpoints will return 500 if an unhandled exception is raised in the backend
                     401: the authorization token is missing or expired.
                     403: the user is not an admin or they are not managing themself.
                     404: a user with that ID does not exist.
-    /orders
+    /checkout
         POST
-            Summary: create an order.
+            Summary: create an order of the active cart
             Headers: authorization.
-            Body: PostOrderRequest.
             Responses:
                 201: the order is created and returned.
+                400: the order would violate business constraints, such as ordering a deactivated item
                 401: the authorization token is missing or expired.
-                404: a menu-item in the order does not exist.
-                422: the PostOrderRequest is malformed.
+                404: there is no active cart
+    /orders
         GET
-            Summary: get a list of all orders with an optional user ID parameter.
+            Summary: get a list of all the customer's orders
             Headers: authorization.
-            Parameters: user_id (optional str)
             Responses:
                 200: a (potentially empty) list of all matching orders is returned.
                 401: the authorization token is missing or expired.
-                403: the user is not an admin and is not getting their own orders.
-                404: a user with that ID does not exist.
-                422: user_id is malformed.
+                403: the user is a restaurateur
+                422: the request is malformed
+        /restaurants/
+            GET
+                Summary: get a list of all orders placed to restaurants owned by the user
+                Headers: authorization
+                Query Parameters: status (for filtering)
+                Responses:
+                    200: a (potentially empty) list of all matching orders is returned.
+                    401: the authorization token is missing or expired.
+                    403: the user is not a restaurateur
+                    422: the request is malformed
+            /{restaurant_id}
+                GET
+                    Summary: Get a reverse chronological list of orders placed to the given restaurant
+                    Headers: authorization
+                    Query Parameters: status (for filtering)
+                    Responses:
+                        200: a (potentially empty) list of all matching orders is returned.
+                        401: the authorization token is missing or expired.
+                        403: the user is not a restaurateur
+                        422: the request is malformed
         /{id}
             GET
                 Summary: get an order by ID.
@@ -213,19 +231,8 @@ All endpoints will return 500 if an unhandled exception is raised in the backend
                 Responses:
                     200: the order is returned.
                     401: the authorization token is missing or expired.
-                    403: the user is not an admin and they do not own the order.
+                    403: the user either doesn't own the order, or doesn't own the restaurant at which it was placed
                     404: an order with that ID does not exist.
-            PATCH
-                Summary: update an order by ID.
-                Headers: authorization.
-                Body: PatchOrderRequest.
-                Responses:
-                    200: the order is updated and returned.
-                    401: the authorization token is missing or expired.
-                    403: the user is not an admin and they do not own the order.
-                    404: an order with that ID does not exist.
-                    409: the order can no longer be updated (e.g. already being prepared).
-                    422: the PatchOrderRequest is malformed.
             /cancel
                 POST
                     Summary: cancel an order by ID.
@@ -233,9 +240,18 @@ All endpoints will return 500 if an unhandled exception is raised in the backend
                     Responses:
                         200: the order is cancelled and the updated order is returned.
                         401: the authorization token is missing or expired.
-                        403: the user is not an admin and they do not own the order.
+                        403: the user either doesn't own the order, or doesn't own the restaurant at which it was placed
                         404: an order with that ID does not exist.
                         409: the order can no longer be cancelled.
+            /status
+                PATCH
+                    Summary: update order status
+                    Headers: authorization
+                    Responses:
+                        200: the order status was updated.
+                        401: the authorization token is missing or expired.
+                        403: the user either isn't a restaurateur, or they don't own the restaurant.
+                        404: an order with that ID does not exist.
     /auth
         /login
             POST
