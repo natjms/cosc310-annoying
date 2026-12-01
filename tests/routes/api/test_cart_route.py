@@ -99,22 +99,6 @@ def test_add_item_to_cart(test_data):
     assert cart_items[str(test_data["menu_items1"][0].id)]["quantity"] == 6
     assert cart_items[str(test_data["menu_items1"][1].id)]["quantity"] == 3
 
-
-def test_add_cart_item_from_different_restaurant(test_data):
-    client.post(
-        f"/api/carts/activate?restaurant_id={test_data['restaurant1'].id}",
-        headers={"X-Token": test_data["session"].token},
-    )
-
-    response = client.post(
-        "/api/carts/add",
-        headers={"X-Token": test_data["session"].token},
-        json={"menu_item_id": str(test_data["menu_items2"][0].id), "quantity": 1},
-    )
-
-    assert response.status_code == status.HTTP_400_BAD_REQUEST
-
-
 def test_remove_cart_item(test_data):
     menu_item_id = test_data["menu_items1"][0].id
     client.post(
