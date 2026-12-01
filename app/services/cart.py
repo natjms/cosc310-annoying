@@ -11,11 +11,7 @@ from app.services import menu as menu_service
 from app.services import menu_item as menu_item_service
 from app.services import restaurant as restaurant_service
 
-from .utils import maybe_ulid
-
-
-def _utc_timestamp() -> int:
-    return int(datetime.datetime.now(datetime.UTC).timestamp())
+from .utils import utc_timestamp_now
 
 
 def get_or_create_cart(user_id: ULID, restaurant_id: ULID) -> Cart:
@@ -28,7 +24,7 @@ def get_or_create_cart(user_id: ULID, restaurant_id: ULID) -> Cart:
         return carts.unique(user_id=user_id, restaurant_id=restaurant_id)
     except UniqueError:
         return carts.create(
-            user_id=user_id, restaurant_id=restaurant_id, updated_at=_utc_timestamp()
+            user_id=user_id, restaurant_id=restaurant_id, updated_at=utc_timestamp_now()
         )
 
 
@@ -104,7 +100,7 @@ def add_item_to_cart(user_id: ULID, menu_item_id: ULID, quantity: int) -> Cart:
             quantity=quantity,
         )
 
-    return carts.update(id=cart.id, items=cart.items, updated_at=_utc_timestamp())
+    return carts.update(id=cart.id, items=cart.items, updated_at=utc_timestamp_now())
 
 
 def update_cart_item(user_id: ULID, menu_item_id: ULID, quantity: int) -> Cart:
@@ -122,7 +118,7 @@ def update_cart_item(user_id: ULID, menu_item_id: ULID, quantity: int) -> Cart:
         else:
             raise MissingValueException("Item not in the cart")
 
-    return carts.update(id=cart.id, items=cart.items, updated_at=_utc_timestamp())
+    return carts.update(id=cart.id, items=cart.items, updated_at=utc_timestamp_now())
 
 
 def clear_cart(user_id: ULID) -> Cart:
@@ -130,7 +126,7 @@ def clear_cart(user_id: ULID) -> Cart:
     Clear the user's active cart
     """
     cart = get_active_cart(user_id)
-    return carts.update(id=cart.id, items={}, updated_at=_utc_timestamp())
+    return carts.update(id=cart.id, items={}, updated_at=utc_timestamp_now())
 
 
 def remove_item_from_cart(user_id: ULID, menu_item_id: ULID):
@@ -143,4 +139,4 @@ def remove_item_from_cart(user_id: ULID, menu_item_id: ULID):
         raise MissingValueException("This item already isn't in the cart")
 
     del cart.items[menu_item_id]
-    return carts.update(id=cart.id, items=cart.items, updated_at=_utc_timestamp())
+    return carts.update(id=cart.id, items=cart.items, updated_at=utc_timestamp_now())
