@@ -6,10 +6,10 @@ from dotenv import find_dotenv, load_dotenv
 
 load_dotenv("tests/.env.test")
 
+from app.services import auth as auth_service  # noqa: E402
 from app.services import menu as menu_service  # noqa: E402
 from app.services import menu_item as menu_item_service  # noqa: E402
 from app.services import restaurant as restaurant_service  # noqa: E402
-from app.services import session as session_service  # noqa: E402
 from app.services import user as user_service  # noqa: E402
 
 
@@ -40,7 +40,7 @@ class Helpers:
     @staticmethod
     def mock_user_and_session(role):
         user = Helpers.mock_user(role)
-        session = session_service.log_in(user.username, "AVeryStr0ngPassw0rd!")
+        session = auth_service.log_in(user.username, "AVeryStr0ngPassw0rd!")
         return {"user": user, "session": session}
 
     @staticmethod

@@ -12,6 +12,7 @@ from app.models.restaurant import (
 )
 from app.models.user import User
 from app.repositories.repo import UniqueError
+from app.services.auth import guard_authorization
 from app.services.menu import create_menu, list_restaurant_menus
 from app.services.restaurant import (
     create_restaurant,
@@ -19,7 +20,6 @@ from app.services.restaurant import (
     list_all_restaurants,
     update_restaurant,
 )
-from app.services.auth import guard_authorization
 from app.services.restaurant import (
     delete_restaurant as delete_restaurant_service,
 )

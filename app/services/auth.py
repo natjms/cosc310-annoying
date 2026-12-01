@@ -5,8 +5,9 @@ from fastapi import Header, HTTPException
 import app.services.role as role_service
 import app.services.session as session_service
 import app.services.user as user_service
-from app.exceptions import MissingValueException
+from app.exceptions import AuthenticationException, MissingValueException
 from app.models.role import RoleName
+from app.models.session import Session
 
 
 def guard_authentication(x_token: str):
@@ -49,3 +50,22 @@ def guard_authorization(x_token: str, required_roles: set[RoleName]) -> list[Rol
         )
 
     return (user, role_service.find_user_roles(user.id), session)
+
+
+def log_in(credential: str, password_plaintext: str) -> Session:
+    try:
+        user = user_service.find_user_by_credential(credential)
+    except MissingValueException:
+        raise AuthenticationException("unknown user")
+
+    if not user.is_active:
+        raise AuthenticationException("cannot log into a deactivated account")
+
+    if user_service.validate_credentials(credential, password_plaintext):
+        return session_service.create_session(user.id)
+    else:
+        raise AuthenticationException("please verify your credentials and try again")
+
+
+def log_out(session_token: str) -> None:
+    session_service.destroy_session(session_token)

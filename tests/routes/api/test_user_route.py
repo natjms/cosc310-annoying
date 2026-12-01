@@ -3,9 +3,9 @@ from fastapi import status
 from fastapi.testclient import TestClient
 from ulid import ULID
 
-import app.services.session as session_service
 from app import app
 from app.exceptions import AuthenticationException
+from app.services import auth as auth_service
 
 client = TestClient(app)
 
@@ -36,7 +36,7 @@ def test_register_and_retrieve_success(test_data):
 
     user_id = response.json()["id"]
 
-    session = session_service.log_in(
+    session = auth_service.log_in(
         response.json()["username"], CORRECT_REGISTER_PAYLOAD["password_plaintext"]
     )
     retrieve_response = client.get(
@@ -157,9 +157,9 @@ def test_update_password_successfully(test_data):
     assert response.status_code == status.HTTP_200_OK
 
     with pytest.raises(AuthenticationException):
-        session_service.log_in(test_data["user"].username, "AVeryStr0ngPassw0rd!")
+        auth_service.log_in(test_data["user"].username, "AVeryStr0ngPassw0rd!")
 
-    session_service.log_in(test_data["user"].username, "AVeryStr0ngPassw0rd!Updated")
+    auth_service.log_in(test_data["user"].username, "AVeryStr0ngPassw0rd!Updated")
 
 
 def test_deactivate_account(test_data):
@@ -169,7 +169,7 @@ def test_deactivate_account(test_data):
     )
     assert response.status_code == status.HTTP_204_NO_CONTENT
     with pytest.raises(AuthenticationException):
-        session_service.log_in(test_data["user"].username, "AVeryStr0ngPassw0rd!")
+        auth_service.log_in(test_data["user"].username, "AVeryStr0ngPassw0rd!")
 
 
 def test_deactivate_someone_elses_account_fails(test_data):
