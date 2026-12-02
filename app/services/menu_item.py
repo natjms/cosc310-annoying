@@ -82,7 +82,7 @@ def delete_menu_item(menu_id: str, menu_item_id: str) -> None:
             raise MissingValueException("menu item not found in this menu")
 
     except UniqueError:
-        raise MissingValueException("menu doesn't exist")
+        raise MissingValueException("Menu doesn't exist")
     except KeyError:
         raise MissingValueException("Menu item can't be found")
 
