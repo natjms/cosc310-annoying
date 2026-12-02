@@ -64,7 +64,7 @@ def log_in(credential: str, password_plaintext: str) -> Session:
     if user_service.validate_credentials(credential, password_plaintext):
         return session_service.create_session(user.id)
     else:
-        raise AuthenticationException("please verify your credentials and try again")
+        raise AuthenticationException("Please verify your credentials and try again")
 
 
 def log_out(session_token: str) -> None:
