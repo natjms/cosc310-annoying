@@ -56,15 +56,15 @@ def log_in(credential: str, password_plaintext: str) -> Session:
     try:
         user = user_service.find_user_by_credential(credential)
     except MissingValueException:
-        raise AuthenticationException("unknown user")
+        raise AuthenticationException("Unknown user")
 
     if not user.is_active:
-        raise AuthenticationException("cannot log into a deactivated account")
+        raise AuthenticationException("Cannot log into a deactivated account")
 
     if user_service.validate_credentials(credential, password_plaintext):
         return session_service.create_session(user.id)
     else:
-        raise AuthenticationException("please verify your credentials and try again")
+        raise AuthenticationException("Please verify your credentials and try again")
 
 
 def log_out(session_token: str) -> None:
