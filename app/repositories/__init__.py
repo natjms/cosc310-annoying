@@ -1,5 +1,6 @@
 from .cart import carts
 from .menu import menus
+from .menu_item import menu_items
 from .order import orders
 from .restaurant import restaurants
 from .role import roles
