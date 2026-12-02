@@ -51,7 +51,7 @@ class Helpers:
         user = data["user"]
         session = data["session"]
         restaurant = restaurant_service.create_restaurant(
-            user.id, "Test Restaurant", "123 Adress Street"
+            user.id, "Test Restaurant", "123 Address Street"
         )
         menu = menu_service.create_menu(restaurant.id, "Test Menu")
         menu_items = [
