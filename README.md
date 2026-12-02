@@ -48,28 +48,18 @@ if any, to the repsentative data.
 
 ## How to start the application
 
-###Backend:
+### Backend:
 -From the project root, run `python -m fastapi dev`
 -Visit http://localhost:8000/docs
 
-###Frontend: 
-This is provided as a Vite application. There are 2 front-ends, one that uses 
-Preact and one that uses Svelte. The instructions are similar between both, and currently
-the Svelte frontend is the one that is served by default.
+### Frontend:
+This is provided as a Vite application. Make sure your backend is running at localhost:8000, since the frontend expects it to be at that address. You can start it like so:
 
 ```
 cd web
 npm install
 npm run dev
 ```
-This starts the frontend. 
-
-A .env file must be located at `web/.env` with the following contents for the frontend to work properly:
-```
-VITE_API_BASE_URL='http://localhost:8000/api/'
-```
-Change the above URL as necessary, and ensure data is present in `data/`. Refer to the backend env instructions above.
-
 
 ## API endpoint paths (top-level; see design/ for further details)
 ```bash
