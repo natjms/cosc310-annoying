@@ -4,14 +4,12 @@ from fastapi import APIRouter, Header, HTTPException, Response, status
 from pydantic import AfterValidator, BaseModel
 
 import app.validators as v
-from app.exceptions import MissingValueException
+from app.exceptions import MissingValueException, ResourceConflictException
 from app.models import MenuItem
 from app.models.menu_item import PatchMenuItemRequest, PostMenuItemRequest
 from app.services import menu_item as service
 from app.services.auth import guard_authorization
-
-NOT_FOUND_STATUS = 404
-
+from tests.services.test_menu_item_services import menu_service
 
 router = APIRouter(prefix="/menu-items")
 
@@ -20,7 +18,7 @@ router = APIRouter(prefix="/menu-items")
     "/",
     summary="Get all menu items by menu ID.",
 )
-def get_all_menu_items(menu: str) -> list[MenuItem]:
+def get_all_menu_items(menu: str, include_inactive: bool = False) -> list[MenuItem]:
     """
     Retrieve all menu items from a given restaurant menu.
 
@@ -31,9 +29,10 @@ def get_all_menu_items(menu: str) -> list[MenuItem]:
         A list of menu items.
     """
     try:
-        return service.get_all_menu_items(menu)
-    except MissingValueException:
-        raise HTTPException(status_code=NOT_FOUND_STATUS)
+        menu_service.get_menu_by_id(menu)
+    except MissingValueException as e:
+        raise HTTPException(status_code=404, detail=e.message)
+    return service.list_menu_items(menu, include_inactive=include_inactive)
 
 
 @router.get(
@@ -41,7 +40,6 @@ def get_all_menu_items(menu: str) -> list[MenuItem]:
     summary="Get a menu item by menu ID and menu item ID.",
 )
 def get_menu_item_by_id(
-    menu: str,
     menu_item_id: str,
 ) -> MenuItem:
     """
@@ -55,12 +53,11 @@ def get_menu_item_by_id(
         A single menu item.
     """
     try:
-        return service.get_menu_item_by_id(
-            menu,
+        return service.get_menu_item(
             menu_item_id,
         )
     except MissingValueException as e:
-        raise HTTPException(status_code=NOT_FOUND_STATUS, detail=e.message)
+        raise HTTPException(status_code=404, detail=e.message)
 
 
 @router.patch(
@@ -68,7 +65,6 @@ def get_menu_item_by_id(
     summary="Update a menu item by menu ID and menu item ID.",
 )
 def patch_menu_item(
-    menu: str,
     menu_item_id: str,
     request: PatchMenuItemRequest,
     x_token: Annotated[str, Header()],
@@ -89,9 +85,11 @@ def patch_menu_item(
     """
     guard_authorization(x_token, {"restaurateur"})
     try:
-        return service.update_menu_item_by_id(menu, menu_item_id, request.model_dump())
+        return service.update_menu_item(menu_item_id, request.model_dump())
+    except ResourceConflictException as e:
+        raise HTTPException(status_code=409, detail=e.message)
     except MissingValueException as e:
-        raise HTTPException(status_code=NOT_FOUND_STATUS, detail=e.message)
+        raise HTTPException(status_code=404, detail=e.message)
 
 
 @router.post(
@@ -122,20 +120,19 @@ def post_menu_item(
         new_menu_item = service.create_menu_item(menu, request.name, request.price)
         response.status_code = status.HTTP_201_CREATED
         return new_menu_item
-    except MissingValueException:
-        raise HTTPException(status_code=NOT_FOUND_STATUS)
+    except MissingValueException as e:
+        raise HTTPException(status_code=404, detail=e.message)
 
 
 @router.delete(
     "/{menu_item_id}", summary="delete a menu item using the id", status_code=204
 )
 def delete_menu_item(
-    menu: str,
     menu_item_id: str,
     x_token: Annotated[str, Header()],
 ) -> None:
     guard_authorization(x_token, {"restaurateur"})
     try:
-        service.delete_menu_item(menu, menu_item_id)
-    except MissingValueException:
-        raise HTTPException(status_code=404, detail="menu item not found")
+        service.deactivate_menu_item(menu_item_id)
+    except MissingValueException as e:
+        raise HTTPException(status_code=404, detail=e.message)

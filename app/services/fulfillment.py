@@ -4,7 +4,7 @@ from app.exceptions import ConstraintViolationException
 from app.models.order import Order, OrderStatus
 from app.models.order_item import OrderItem
 from app.services.cart import clear_cart, get_active_cart
-from app.services.menu_item import get_menu_item_by_id
+from app.services.menu_item import get_menu_item
 from app.services.order import create_order
 
 
@@ -27,7 +27,7 @@ def checkout(user_id: ULID) -> Order:
     total = 0.0
 
     for cart_item in cart.items.values():
-        menu_item = get_menu_item_by_id(cart_item.menu_id, cart_item.menu_item_id)
+        menu_item = get_menu_item(cart_item.menu_item_id)
 
         if not menu_item.is_active:
             raise ConstraintViolationException(
