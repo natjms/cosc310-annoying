@@ -50,7 +50,9 @@ class Helpers:
         data = Helpers.mock_user_and_session("restaurateur")
         user = data["user"]
         session = data["session"]
-        restaurant = restaurant_service.create_restaurant(user.id, "Test Restaurant")
+        restaurant = restaurant_service.create_restaurant(
+            user.id, "Test Restaurant", "123 Address Street"
+        )
         menu = menu_service.create_menu(restaurant.id, "Test Menu")
         menu_items = [
             menu_item_service.create_menu_item(menu.id, "Test Menu Item 1", 5.00),

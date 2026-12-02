@@ -23,6 +23,7 @@ def test_create_and_retrieve_restaurant(full_restaurant):
         json={
             "owner_id": str(full_restaurant["user"].id),
             "name": "Created Restaurant",
+            "address": "123 Address Street",
         },
     )
 
@@ -43,6 +44,7 @@ def test_attempt_to_create_restaurant_with_fake_user(full_restaurant):
         json={
             "owner_id": str(ULID()),
             "name": "Created Restaurant",
+            "address": "123 Address Street",
         },
     )
 

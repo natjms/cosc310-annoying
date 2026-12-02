@@ -9,7 +9,9 @@ from app.services import user as user_service
 
 def test_create_and_get_single_restaurant(full_restaurant):
     new_restaurant = restaurant_service.create_restaurant(
-        full_restaurant["user"].id, "New Restaurant"
+        owner_id=full_restaurant["user"].id,
+        name="New Restaurant",
+        address="123 Address Street",
     )
     retrieved_restaurant = restaurant_service.find_restaurant_by_id(new_restaurant.id)
 
@@ -20,7 +22,9 @@ def test_create_and_get_single_restaurant(full_restaurant):
 
 def test_create_restaurant_with_invalid_owner_fails():
     with pytest.raises(MissingValueException):
-        restaurant_service.create_restaurant(ULID(), "New Restaurant")
+        restaurant_service.create_restaurant(
+            owner_id=ULID(), name="New Restaurant", address="123 Address Street"
+        )
 
 
 def test_retrieve_single_restaurant(full_restaurant):
@@ -41,7 +45,9 @@ def test_list_all_restaurants_with_create(full_restaurant):
     assert len(all_restaurants) == 1
 
     new_restaurant = restaurant_service.create_restaurant(
-        full_restaurant["user"].id, "New Restaurant"
+        owner_id=full_restaurant["user"].id,
+        name="New Restaurant",
+        address="123 Address Street",
     )
     all_restaurants = restaurant_service.list_all_restaurants()
     assert len(all_restaurants) == 2
@@ -51,7 +57,9 @@ def test_list_all_restaurants_with_create(full_restaurant):
 
 def test_search_restaurants(full_restaurant):
     new_restaurant = restaurant_service.create_restaurant(
-        full_restaurant["user"].id, "777"
+        owner_id=full_restaurant["user"].id,
+        name="777",
+        address="123 Address Street",
     )
     search_results = restaurant_service.search_restaurants("777")
     assert len(search_results) == 1
