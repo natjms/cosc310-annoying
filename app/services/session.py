@@ -14,6 +14,16 @@ SESSION_DURATION = datetime.timedelta(hours=1)
 SESSION_TOKEN_BYTES = 128
 
 
+def create_session(user_id: ULID) -> Session:
+    return sessions.create(
+        user_id=user_id,
+        token=secrets.token_hex(SESSION_TOKEN_BYTES),
+        expiry_timestamp_utc=int(
+            (datetime.datetime.now(datetime.UTC) + SESSION_DURATION).timestamp()
+        ),
+    )
+
+
 def find_session(session_token: str) -> Session:
     try:
         return sessions.unique(token=session_token)
@@ -23,31 +33,7 @@ def find_session(session_token: str) -> Session:
         )
 
 
-def log_in(credential: str, password_plaintext: str) -> Session:
-    try:
-        user = user_service.find_user_by_credential(credential)
-    except MissingValueException:
-        raise AuthenticationException("unknown user")
-
-    if not user.is_active:
-        raise AuthenticationException("cannot log into a deactivated account")
-
-    if user_service.validate_credentials(credential, password_plaintext):
-        session_token = secrets.token_hex(SESSION_TOKEN_BYTES)
-        sessions.create(
-            user_id=user.id,
-            token=session_token,
-            expiry_timestamp_utc=int(
-                (datetime.datetime.now(datetime.UTC) + SESSION_DURATION).timestamp()
-            ),
-        )
-
-        return sessions.unique(token=session_token)
-    else:
-        raise AuthenticationException("please verify your credentials and try again")
-
-
-def log_out(session_token: str) -> None:
+def destroy_session(session_token: str) -> None:
     session = find_session(session_token)
     sessions.delete(id=session.id)
 

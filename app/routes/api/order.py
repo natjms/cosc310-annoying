@@ -3,12 +3,12 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Header, HTTPException
 from ulid import ULID
 
-from app.auth import guard_authorization
 from app.exceptions import MissingValueException
 from app.models.order import Order, OrderStatus, PatchOrderRequest
 from app.models.session import Session
 from app.models.user import User
 from app.services import order as service
+from app.services.auth import guard_authorization
 from app.services.restaurant import find_restaurant_by_id
 from app.services.utils import maybe_ulid
 

@@ -4,7 +4,6 @@ from fastapi import APIRouter, Header, HTTPException, Response, status
 from pydantic import BaseModel
 
 import app.services.menu as service
-from app.auth import guard_authorization
 from app.exceptions import MissingValueException
 from app.models.menu import Menu, PatchMenuRequest, PostMenuRequest
 from app.models.menu_item import PatchMenuItemRequest
@@ -15,6 +14,7 @@ from app.models.restaurant import (
 )
 from app.models.user import User
 from app.repositories.repo import UniqueError
+from app.services.auth import guard_authorization
 from app.services.menu import create_menu, list_restaurant_menus
 from app.services.restaurant import (
     create_restaurant,

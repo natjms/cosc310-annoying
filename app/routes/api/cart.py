@@ -5,7 +5,6 @@ from pydantic import AfterValidator, BaseModel
 from ulid import ULID
 
 import app.validators as v
-from app.auth import guard_authorization
 from app.exceptions import ConstraintViolationException, MissingValueException
 from app.models.cart import Cart
 from app.models.cart_item import (
@@ -13,10 +12,10 @@ from app.models.cart_item import (
     PatchCartItemRequest,
     PostCartItemRequest,
 )
-from app.models.session import Session
 from app.models.user import User
 from app.repositories import utils
 from app.services import cart as service
+from app.services.auth import guard_authorization
 from app.services.utils import maybe_ulid
 
 router = APIRouter(prefix="/carts")
