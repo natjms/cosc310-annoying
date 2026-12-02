@@ -1,6 +1,6 @@
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
-from fastapi.staticfiles import StaticFiles
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
 from .exceptions import MissingValueException
@@ -17,7 +17,14 @@ class ErrorResponse(BaseModel):
 
 app = FastAPI()
 
-app.mount("/web", StaticFiles(directory="web/", html=True), name="web")
+app.add_middleware(
+    CORSMiddleware,
+    allow_credentials=True,
+    allow_origins=["*"],
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
 app.include_router(router)
 
 
