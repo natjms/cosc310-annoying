@@ -1,4 +1,5 @@
 from typing import Annotated
+from ulid import ULID
 
 from fastapi import APIRouter, Header, HTTPException, Response, status
 from pydantic import AfterValidator, BaseModel
@@ -7,6 +8,8 @@ import app.validators as v
 from app.exceptions import MissingValueException, ResourceConflictException
 from app.models import MenuItem
 from app.models.menu_item import PatchMenuItemRequest, PostMenuItemRequest
+from app.services.restaurant import guard_restaurant_ownership
+from app.services.menu import get_menu_by_id
 from app.services import menu_item as service
 from app.services.auth import guard_authorization
 from tests.services.test_menu_item_services import menu_service
@@ -73,7 +76,6 @@ def patch_menu_item(
     Update an existing menu ID
 
     Path arguments:
-        menu: The ID of the menu.
         menu_item_id: The ID of the menu item.
 
     Body arguments:
@@ -83,8 +85,12 @@ def patch_menu_item(
     Returns:
         A single menu item.
     """
-    guard_authorization(x_token, {"restaurateur"})
+    (user, *_) = guard_authorization(x_token, {"restaurateur"})
+
     try:
+        menu_item = service.get_menu_item(menu_item_id)
+        guard_restaurant_ownership(menu_item.restaurant_id, user.id)
+
         return service.update_menu_item(menu_item_id, request.model_dump())
     except ResourceConflictException as e:
         raise HTTPException(status_code=409, detail=e.message)
@@ -115,8 +121,11 @@ def post_menu_item(
     Returns:
         A single menu item.
     """
-    guard_authorization(x_token, {"restaurateur"})
+    (user, *_) = guard_authorization(x_token, {"restaurateur"})
     try:
+        menu_data = menu_service.get_menu_by_id(menu)
+        guard_restaurant_ownership(menu_data.restaurant_id, user.id)
+
         new_menu_item = service.create_menu_item(menu, request.name, request.price)
         response.status_code = status.HTTP_201_CREATED
         return new_menu_item

@@ -22,6 +22,7 @@ from app.services.restaurant import (
     list_all_restaurants,
     search_restaurants,
     update_restaurant,
+    guard_restaurant_ownership
 )
 from app.services.user import find_user_by_id
 
@@ -66,7 +67,8 @@ def post_menu(
     Returns:
         The created menu.
     """
-    guard_authorization(x_token, {"restaurateur"})
+    (user, *_) = guard_authorization(x_token, {"restaurateur"})
+    guard_restaurant_ownership(request.restaurant_id, user.id)
 
     try:
         restaurant = find_restaurant_by_id(request.restaurant_id)
@@ -88,8 +90,10 @@ def get_menu_by_id(menu_id: str) -> Menu:
 def patch_menu(
     menu_id: str, request: PatchMenuRequest, x_token: Annotated[str, Header()]
 ) -> Menu:
-    guard_authorization(x_token, {"restaurateur"})
+    (user, *_) = guard_authorization(x_token, {"restaurateur"})
+    guard_restaurant_ownership(request.restaurant_id, user.id)
     try:
+        guard_restaurant_ownership(request.restaurant_id, user.id)
         return service.update_menu(menu_id, request.model_dump(exclude_unset=True))
     except MissingValueError:
         raise HTTPException(status_code=404, detail="menu not found")
@@ -97,7 +101,9 @@ def patch_menu(
 
 @router.delete("/{menu_id}", summary="delete a menu by id")
 def delete_menu(menu_id: str, x_token: Annotated[str, Header()]) -> None:
-    guard_authorization(x_token, {"restaurateur"})
+    (user, *_) = guard_authorization(x_token, {"restaurateur"})
+    guard_restaurant_ownership(request.restaurant_id, user.id)
+
     try:
         service.delete_menu(None, menu_id)
     except MissingValueException:
