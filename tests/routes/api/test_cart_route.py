@@ -99,6 +99,7 @@ def test_add_item_to_cart(test_data):
     assert cart_items[str(test_data["menu_items1"][0].id)]["quantity"] == 6
     assert cart_items[str(test_data["menu_items1"][1].id)]["quantity"] == 3
 
+
 def test_remove_cart_item(test_data):
     menu_item_id = test_data["menu_items1"][0].id
     client.post(

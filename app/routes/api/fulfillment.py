@@ -2,9 +2,9 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Response, status
 
-from app.services.auth import guard_authorization
 from app.exceptions import ConstraintViolationException, MissingValueException
 from app.services import fulfillment as fulfillment_service
+from app.services.auth import guard_authorization
 
 router = APIRouter(prefix="/fulfillment")
 

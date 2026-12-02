@@ -7,8 +7,8 @@ import app.validators as v
 from app.exceptions import MissingValueException
 from app.models import MenuItem
 from app.models.menu_item import PatchMenuItemRequest, PostMenuItemRequest
-from app.services.auth import guard_authorization
 from app.services import menu_item as service
+from app.services.auth import guard_authorization
 
 NOT_FOUND_STATUS = 404
 
