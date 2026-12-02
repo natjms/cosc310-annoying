@@ -59,7 +59,7 @@ def log_in(credential: str, password_plaintext: str) -> Session:
         raise AuthenticationException("Unknown user")
 
     if not user.is_active:
-        raise AuthenticationException("cannot log into a deactivated account")
+        raise AuthenticationException("Cannot log into a deactivated account")
 
     if user_service.validate_credentials(credential, password_plaintext):
         return session_service.create_session(user.id)
