@@ -43,9 +43,7 @@ def test_add_item_to_cart_that_doesnt_exist(full_restaurant, user):
 
 def test_add_deactivated_item_to_cart(full_restaurant, user):
     cart_service.activate_cart(user.id, full_restaurant["restaurant"].id)
-    menu_item_service.deactivate_menu_item(
-        full_restaurant["menu"].id, full_restaurant["menu_items"][0].id
-    )
+    menu_item_service.deactivate_menu_item(full_restaurant["menu_items"][0].id)
 
     with pytest.raises(ConstraintViolationException):
         cart_service.add_item_to_cart(user.id, full_restaurant["menu_items"][0].id, 1)

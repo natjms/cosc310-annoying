@@ -48,9 +48,7 @@ def test_checkout_with_deactivated_menu_item_fails(full_restaurant, customer):
     )
     assert response.status_code == status.HTTP_201_CREATED
 
-    menu_item_service.deactivate_menu_item(
-        full_restaurant["menu"].id, full_restaurant["menu_items"][0].id
-    )
+    menu_item_service.deactivate_menu_item(full_restaurant["menu_items"][0].id)
 
     response = client.post(
         "/api/fulfillment/checkout/", headers={"X-Token": customer["session"].token}
@@ -75,8 +73,7 @@ def test_checkout_uses_latest_price(full_restaurant, customer):
     )
     assert response.status_code == status.HTTP_201_CREATED
 
-    menu_item_service.update_menu_item_by_id(
-        full_restaurant["menu"].id,
+    menu_item_service.update_menu_item(
         full_restaurant["menu_items"][0].id,
         {"price": updated_price},
     )

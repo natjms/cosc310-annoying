@@ -7,7 +7,14 @@ from app.models.menu_item import MenuItem
 
 def test_menu_item_valid():
     item_id = ULID()
-    item = MenuItem(id=item_id, name="Burger", price=10.50, is_active=True)
+    item = MenuItem(
+        id=item_id,
+        menu_id=ULID(),
+        restaurant_id=ULID(),
+        name="Burger",
+        price=10.50,
+        is_active=True,
+    )
     assert item.id == item_id
     assert item.name == "Burger"
     assert item.price == 10.50
@@ -15,7 +22,14 @@ def test_menu_item_valid():
 
 
 def test_menu_item_type_coercion():
-    item = MenuItem(id=ULID(), name="Burger", price="5.99", is_active=False)
+    item = MenuItem(
+        id=ULID(),
+        menu_id=ULID(),
+        restaurant_id=ULID(),
+        name="Burger",
+        price="5.99",
+        is_active=False,
+    )
     assert item.price == 5.99
 
 

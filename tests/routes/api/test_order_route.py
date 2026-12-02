@@ -101,8 +101,7 @@ def test_update_order_status(full_checkout):
 
 def test_changing_menu_item_price_doesnt_affect_order(full_checkout):
     updated_price = 1_000_000
-    menu_item_service.update_menu_item_by_id(
-        full_checkout["full_restaurant"]["menu"].id,
+    menu_item_service.update_menu_item(
         full_checkout["full_restaurant"]["menu_items"][0].id,
         {"price": updated_price},
     )
