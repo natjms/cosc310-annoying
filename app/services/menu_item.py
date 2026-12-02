@@ -82,9 +82,31 @@ def delete_menu_item(menu_id: str, menu_item_id: str) -> None:
             raise MissingValueException("menu item not found in this menu")
 
     except UniqueError:
-        raise MissingValueException("menu doesn't exist")
+        raise MissingValueException("Menu doesn't exist")
     except KeyError:
-        raise MissingValueException("menu item can't be found")
+        raise MissingValueException("Menu item can't be found")
+
+
+def deactivate_menu_item(menu_id: str, menu_item_id: str) -> None:
+    try:
+        menu = menus.unique(id=menu_id)
+        updated_menu_items = menu.items
+
+        item_ulid = maybe_ulid(menu_item_id)
+        item = updated_menu_items[item_ulid]
+
+        if item_ulid in updated_menu_items:
+            updated_menu_items[item_ulid] = MenuItem(
+                **{**item.model_dump(), "is_active": False}
+            )
+            menus.update(id=menu_id, items=updated_menu_items)
+        else:
+            raise MissingValueException("Menu item not found in this menu")
+
+    except UniqueError:
+        raise MissingValueException("Menu doesn't exist")
+    except KeyError:
+        raise MissingValueException("Menu item can't be found")
 
 
 def find_item_in_restaurant(
