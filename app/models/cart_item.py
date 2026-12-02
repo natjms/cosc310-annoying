@@ -16,10 +16,16 @@ class CartItem(BaseModel):
     quantity: int
 
 
+class CartItemResponse(BaseModel):
+    menu_id: ULID
+    menu_item_id: ULID
+    quantity: int
+
+
 class PostCartItemRequest(BaseModel):
-    menu_item_id: Annotated[str | None, AfterValidator(v.nonempty_string)]
-    quantity: Annotated[float | None, AfterValidator(v.positive_int)]
+    menu_item_id: ULID
+    quantity: Annotated[int, AfterValidator(v.positive_int)]
 
 
 class PatchCartItemRequest(BaseModel):
-    quantity: Annotated[float | None, AfterValidator(v.positive_int)] = None
+    quantity: Annotated[int, AfterValidator(v.positive_int)]

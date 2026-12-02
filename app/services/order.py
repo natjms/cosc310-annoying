@@ -1,69 +1,94 @@
-from datetime import UTC, datetime
+from datetime import datetime
 
 from ulid import ULID
 
 from app.exceptions import MissingValueException
-from app.models.order import Order
+from app.models.order import Order, OrderStatus
 from app.models.order_item import OrderItem
 from app.repositories.order import orders
-from app.repositories.repo import UniqueError
-from app.services.cart import clear_cart, get_or_create_cart
-from app.services.menu_item import get_menu_item_by_id
+from app.services.restaurant import find_restaurants_by_owner
+
+from .utils import utc_timestamp_now
 
 
-def create_order_from_cart(user_id: ULID, restaurant_id: ULID) -> Order:
-    # get or create cart
-    cart = get_or_create_cart(user_id, restaurant_id)
-    # empty cart check since empty carts can't be used to place an order
-    if not cart.items:
-        raise MissingValueException("can not place an order since this cart is empty!")
-
-    # get the price using menu-item and copy items
-    order_items = {}
-    total = 0.0
-
-    for _menu_item_id, cart_item in cart.items.items():
-        menu_item = get_menu_item_by_id(str(cart_item.menu_id), cart_item.menu_item_id)
-        order_item = OrderItem(
-            id=ULID(),
-            menu_id=cart_item.menu_id,
-            menu_item_id=cart_item.menu_item_id,
-            quantity=cart_item.quantity,
-            price_at_order_time=menu_item.price,
-        )
-        order_items[order_item.id] = order_item
-        total += menu_item.price * cart_item.quantity
-
-    # create order
-    order = orders.create(
+def create_order(
+    user_id: ULID,
+    restaurant_id: ULID,
+    items: dict[ULID, OrderItem],
+    total_price: float,
+) -> Order:
+    """
+    Create an order. Note that this function does not represent a complete
+    "checkout"; it merely creates an order object. Checkout must be conducted
+    with the app.services.checkout service
+    """
+    return orders.create(
         user_id=user_id,
         restaurant_id=restaurant_id,
-        updated_at=datetime.now(),
-        items=order_items,
-        total_price=total,
-        status="pending",
+        items=items,
+        total_price=total_price,
+        updated_at=utc_timestamp_now(),
+        status=OrderStatus.pending,
     )
-    # clearing cart because epic says so
-    clear_cart(user_id, restaurant_id)
-    return order
 
 
-def get_all_orders(user_id: ULID) -> list[Order]:
-    return orders.select(user_id=user_id)
+def get_user_orders(user_id: ULID, status: OrderStatus | None = None) -> list[Order]:
+    query = {"user_id": user_id, "_order_by": "updated_at", "_order_desc": True}
+
+    if status is not None:
+        query["status"] = status
+
+    return orders.select(**query)
 
 
-def get_order_by_id(user_id: ULID, order_id: ULID) -> Order:
+def get_restaurant_orders(
+    restaurant_id: ULID, status: OrderStatus | None = None
+) -> list[Order]:
+    query = {
+        "restaurant_id": restaurant_id,
+        "_order_by": "updated_at",
+        "_order_desc": True,
+    }
+
+    if status is not None:
+        query["status"] = status
+
+    return orders.select(**query)
+
+
+def get_restaurateur_orders(user_id: ULID, status: OrderStatus | None = None):
+    """
+    Return all orders placed to a restaurant owned by the given user. Orders
+    are returned in reverse chronological order by when they were last updated
+    """
+    restaurants = find_restaurants_by_owner(user_id)
+    orders = []
+
+    for restaurant in restaurants:
+        restaurant_orders = get_restaurant_orders(restaurant.id, status)
+        orders.extend(restaurant_orders)
+
+    return sorted(orders, key=lambda o: o.updated_at, reverse=True)
+
+
+def get_order_by_id(order_id: ULID) -> Order:
     try:
-        return orders.unique(id=order_id, user_id=user_id)
+        return orders.unique(id=order_id)
     except UniqueError:
-        raise MissingValueException("order not found")
+        raise MissingValueException("Order not found")
 
 
-def cancel_order(user_id: ULID, order_id: ULID) -> Order:
-    get_order_by_id(user_id, order_id)
-    return orders.update(updated_at=datetime.now(UTC), id=order_id, status="cancelled")
+def set_order_status(order_id: ULID, status: OrderStatus) -> Order:
+    get_order_by_id(order_id)
+    return orders.update(id=order_id, status=status)
 
 
-def update_order(user_id: ULID, order_id: ULID, **kwargs) -> Order:
-    get_order_by_id(user_id, order_id)
-    return orders.update(updated_at=datetime.now(UTC), id=order_id, **kwargs)
+def cancel_order(order_id: ULID) -> Order:
+    order = get_order_by_id(order_id)
+
+    if order.status == OrderStatus.out_for_delivery:
+        raise ConstraintViolationException(
+            "You can't cancel an order that's out for delivery"
+        )
+
+    return orders.update(id=order_id, status=OrderStatus.cancelled)

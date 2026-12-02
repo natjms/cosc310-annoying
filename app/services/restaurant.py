@@ -18,6 +18,10 @@ def find_restaurant_by_id(restaurant_id: ULID | str) -> Restaurant:
         raise MissingValueException("The given restaurant does not exist")
 
 
+def find_restaurants_by_owner(user_id: ULID) -> list[Restaurant]:
+    return restaurants.select(owner_id=user_id)
+
+
 def create_restaurant(owner_id: ULID | str, name: str) -> Restaurant:
     _ = find_user_by_id(owner_id)
     return restaurants.create(owner_id=owner_id, name=name)
