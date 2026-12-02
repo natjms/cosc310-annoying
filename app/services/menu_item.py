@@ -1,120 +1,88 @@
 from ulid import ULID
 
-from app.exceptions import MissingValueException
-from app.models.menu import Menu
+from app.exceptions import MissingValueException, ResourceConflictException
 from app.models.menu_item import MenuItem
-from app.repositories.menu import menus
+from app.repositories.menu_item import menu_items
 from app.repositories.repo import UniqueError
+from app.services import menu as menu_service
+from app.services.utils import maybe_ulid
 
-from .utils import maybe_ulid
+# make sure other fields are *not* updateable
+UPDATEABLE_FIELDS = {"name", "price", "is_active"}
 
 
-def get_all_menu_items(menu_id: str) -> list[MenuItem]:
+def list_menu_items(
+    menu_id: ULID | str, include_inactive: bool = False
+) -> list[MenuItem]:
+    if include_inactive:
+        return menu_items.select(menu_id=menu_id)
+    return menu_items.select(menu_id=menu_id, is_active=True)
+
+
+def list_restaurant_items(
+    restaurant_id: ULID | str, include_inactive: bool = False
+) -> list[MenuItem]:
+    if include_inactive:
+        return menu_items.select(restaurant_id=restaurant_id)
+    return menu_items.select(restaurant_id=restaurant_id, is_active=True)
+
+
+def get_menu_item(menu_item_id: ULID | str) -> MenuItem:
     try:
-        menu = menus.unique(id=menu_id)
-        return [item for item in menu.items.values()]
+        return menu_items.unique(id=menu_item_id)
     except UniqueError:
-        raise MissingValueException("The requested menu does not exist")
+        raise MissingValueException("The given menu item does not exist")
 
 
-def get_menu_item_by_id(menu_id: str, menu_item_id: str | ULID) -> MenuItem:
-    try:
-        menu = menus.unique(id=menu_id)
-        menu_item = menu.items[maybe_ulid(menu_item_id)]
-        return menu_item
-    except UniqueError:
-        raise MissingValueException("The requested menu does not exist")
-    except KeyError:
-        raise MissingValueException("Menu item cannot be found")
+def get_restaurant_menu_item(restaurant_id: ULID | str, menu_item_id: ULID | str):
+    item = get_menu_item(menu_item_id)
+    if item.restaurant_id != maybe_ulid(restaurant_id):
+        raise MissingValueException("menu item not found in the given restaurant")
+    return item
 
 
-def update_menu_item_by_id(
-    menu_id: str, menu_item_id: str, menu_item_overwrite: dict
-) -> MenuItem:
-    menu_item_overwrite = {
-        k: v for k, v in menu_item_overwrite.items() if v is not None
-    }
-    try:
-        menu = menus.unique(id=menu_id)
-        updated_menu_items = menu.items
-
-        updated_item = {
-            **menu.items[maybe_ulid(menu_item_id)].model_dump(),
-            **menu_item_overwrite,
-        }
-        updated_menu_items[maybe_ulid(menu_item_id)] = MenuItem(**updated_item)
-
-        return menus.update(id=menu_id, items=updated_menu_items).items[
-            maybe_ulid(menu_item_id)
-        ]
-
-    except KeyError:
-        raise MissingValueException("Menu item cannot be found")
-    except UniqueError:
-        raise MissingValueException("The requested menu does not exist")
+def create_menu_item(menu_id: ULID | str, name: str, price: float) -> MenuItem:
+    menu = menu_service.get_menu_by_id(menu_id)
+    return menu_items.create(
+        menu_id=menu.id,
+        restaurant_id=menu.restaurant_id,
+        name=name,
+        price=price,
+        is_active=True,
+    )
 
 
-def create_menu_item(menu_id: str, name: str, price: float) -> MenuItem:
-    try:
-        menu = menus.unique(id=menu_id)
-        updated_menu_items = menu.items
-        new_id = ULID()
-
-        updated_menu_items[new_id] = MenuItem(
-            name=name, price=price, id=new_id, is_active=True
+def update_menu_item(menu_item_id: ULID | str, changes: dict) -> MenuItem:
+    item = get_menu_item(menu_item_id)
+    changes = {k: v for k, v in changes.items() if v is not None}
+    # verify changing the fields
+    if bad_field_check := set(changes) - UPDATEABLE_FIELDS:
+        raise ResourceConflictException(
+            f"following fields failed: {sorted(bad_field_check)}"
         )
-        return menus.update(id=menu_id, items=updated_menu_items).items[new_id]
-    except UniqueError:
-        raise MissingValueException("The requested menu does not exist")
+    return menu_items.update(id=item.id, **changes)
 
 
-def delete_menu_item(menu_id: str, menu_item_id: str) -> None:
-    try:
-        menu = menus.unique(id=menu_id)
-        updated_menu_items = menu.items
-
-        item_ulid = maybe_ulid(menu_item_id)
-
-        if item_ulid in updated_menu_items:
-            del updated_menu_items[item_ulid]
-            menus.update(id=menu_id, items=updated_menu_items)
-        else:
-            raise MissingValueException("menu item not found in this menu")
-
-    except UniqueError:
-        raise MissingValueException("Menu doesn't exist")
-    except KeyError:
-        raise MissingValueException("Menu item can't be found")
+def set_menu_item_active(menu_item_id: ULID | str, is_active: bool) -> MenuItem:
+    item = get_menu_item(menu_item_id)
+    if item.is_active == is_active:
+        return item
+    return menu_items.update(id=item.id, is_active=is_active)
 
 
-def deactivate_menu_item(menu_id: str, menu_item_id: str) -> None:
-    try:
-        menu = menus.unique(id=menu_id)
-        updated_menu_items = menu.items
-
-        item_ulid = maybe_ulid(menu_item_id)
-        item = updated_menu_items[item_ulid]
-
-        if item_ulid in updated_menu_items:
-            updated_menu_items[item_ulid] = MenuItem(
-                **{**item.model_dump(), "is_active": False}
-            )
-            menus.update(id=menu_id, items=updated_menu_items)
-        else:
-            raise MissingValueException("Menu item not found in this menu")
-
-    except UniqueError:
-        raise MissingValueException("Menu doesn't exist")
-    except KeyError:
-        raise MissingValueException("Menu item can't be found")
+def deactivate_menu_item(menu_item_id: ULID | str) -> MenuItem:
+    return set_menu_item_active(menu_item_id, False)
 
 
-def find_item_in_restaurant(
-    restaurant_id: ULID, menu_item_id: ULID
-) -> tuple[Menu, MenuItem] | None:
-    restaurant_menus = menus.select(restaurant_id=restaurant_id)
-    target_menu = None
-    for m in restaurant_menus:
-        if menu_item_id in m.items:
-            return m, m.items[menu_item_id]
-    return None
+def activate_menu_item(menu_item_id: ULID | str) -> MenuItem:
+    return set_menu_item_active(menu_item_id, True)
+
+
+def move_menu_item(menu_item_id: ULID | str, target_menu_id: ULID | str) -> MenuItem:
+    item = get_menu_item(menu_item_id)
+    target = menu_service.get_menu_by_id(target_menu_id)
+    if target.restaurant_id != item.restaurant_id:
+        raise ResourceConflictException("cannot move an item to another restaurant")
+    if item.menu_id == target.id:
+        return item
+    return menu_items.update(id=item.id, menu_id=target.id)

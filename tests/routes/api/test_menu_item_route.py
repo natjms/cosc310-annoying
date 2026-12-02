@@ -44,9 +44,7 @@ def test_create_with_missing_data(full_restaurant):
 
 def test_retrieve_all_missing_menu_returns_404(full_restaurant):
 
-    response = client.get(
-        f"/api/menu-items/{full_restaurant['menu_items'][0].id}?menu={ULID()}"
-    )
+    response = client.get(f"/api/menu-items/{ULID()}")
     assert response.status_code == 404
 
 

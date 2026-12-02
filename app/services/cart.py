@@ -52,7 +52,7 @@ def activate_cart(user_id: ULID, restaurant_id: ULID) -> Cart:
     Activate a user's cart, deactivating all other carts
     """
     user_carts = carts.select(user_id=user_id)
-    restaurant = restaurant_service.find_restaurant_by_id(restaurant_id)
+    restaurant_service.find_restaurant_by_id(restaurant_id)
     for c in user_carts:
         if c.is_active:
             carts.update(id=c.id, is_active=False)
@@ -65,37 +65,25 @@ def add_item_to_cart(user_id: ULID, menu_item_id: ULID, quantity: int) -> Cart:
     Add an item to the user's active cart
     """
 
+    if quantity <= 0:
+        raise ConstraintViolationException("quantity must be positive")
     cart = get_active_cart(user_id)
 
-    # TODO: use just the menu item service after menu item repo refactor
+    menu_item = menu_item_service.get_restaurant_menu_item(
+        cart.restaurant_id, menu_item_id
+    )
 
-    # Find the menu containing this item
-
-    restaurant_menus = menu_service.list_restaurant_menus(cart.restaurant_id)
-    target_menu = None
-    for m in restaurant_menus:
-        if menu_item_id in m.items:
-            target_menu = m
-            break
-
-    if not target_menu:
-        raise MissingValueException("Menu item not found in this restaurant")
-
-    # TODO: Check that the menu item doesn't belong to any other restaurant
-
-    menu_item = menu_item_service.get_menu_item_by_id(target_menu.id, menu_item_id)
     if not menu_item.is_active:
         raise ConstraintViolationException(
-            "This item has been discontinued; you can no longer have it in your cart"
+            "This has been discontinued. You can no longer have it in your cart."
         )
 
     if menu_item_id in cart.items:
         cart.items[menu_item_id].quantity += quantity
     else:
-        new_id = ULID()
         cart.items[menu_item_id] = CartItem(
-            id=new_id,
-            menu_id=target_menu.id,
+            id=ULID(),
+            menu_id=menu_item.menu_id,
             menu_item_id=menu_item_id,
             quantity=quantity,
         )

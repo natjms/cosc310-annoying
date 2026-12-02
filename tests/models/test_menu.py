@@ -9,21 +9,29 @@ from app.models.menu_item import MenuItem
 def test_menu_valid_with_items():
     menu_id = ULID()
     restaurant_id = ULID()
-    item_id = ULID()
 
-    item = MenuItem(id=item_id, name="Burger", price=5.0, is_active=True)
     menu = Menu(
         id=menu_id,
         restaurant_id=restaurant_id,
         name="Lunch Menu",
-        items={item.id: item},
     )
 
+    assert menu.restaurant_id == restaurant_id
     assert menu.id == menu_id
     assert menu.is_active is True
-    assert menu.items[item_id].name == "Burger"
 
 
 def test_menu_invalid_items_nested():
     with pytest.raises(ValidationError):
-        Menu(id=ULID(), name="Incorrect Menu", items={ULID(): "invalid item"})
+        Menu(id=ULID(), name="Incorrect Menu")
+
+
+# the old dict should be caught
+def test_menu_ignores_legacy_dict():
+    menu = Menu(
+        id=ULID(),
+        restaurant_id=ULID(),
+        name="Old Menu",
+        items={ULID(): {"id": ULID(), "name": "Burgerest Burger", "price": 5.0}},
+    )
+    assert not hasattr(menu, "items")
