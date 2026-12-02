@@ -4,12 +4,12 @@ from fastapi import APIRouter, Depends, Header, HTTPException, Response, status
 
 from app.auth import guard_authorization
 from app.exceptions import ConstraintViolationException, MissingValueException
-from app.services import checkout as checkout_service
+from app.services import fulfillment as fulfillment_service
 
-router = APIRouter(prefix="/checkout")
+router = APIRouter(prefix="/fulfillment")
 
 
-@router.post("/", summary="Check out the active cart")
+@router.post("/checkout", summary="Check out the active cart")
 def checkout(x_token: Annotated[str, Header()], response: Response):
     """
     Create an order of the user's active cart
@@ -22,7 +22,7 @@ def checkout(x_token: Annotated[str, Header()], response: Response):
     (user, *_) = guard_authorization(x_token, {"customer"})
 
     try:
-        order = checkout_service.checkout(user.id)
+        order = fulfillment_service.checkout(user.id)
         response.status_code = status.HTTP_201_CREATED
         return order
     except ConstraintViolationException as e:

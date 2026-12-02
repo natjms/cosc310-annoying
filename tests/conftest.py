@@ -7,7 +7,7 @@ from dotenv import find_dotenv, load_dotenv
 load_dotenv("tests/.env.test")
 
 from app.services import cart as cart_service  # noqa: E402
-from app.services import checkout as checkout_service  # noqa: E402
+from app.services import fulfillment as fulfillment_service  # noqa: E402
 from app.services import menu as menu_service  # noqa: E402
 from app.services import menu_item as menu_item_service  # noqa: E402
 from app.services import restaurant as restaurant_service  # noqa: E402
@@ -76,12 +76,12 @@ class Helpers:
         cart_service.add_item_to_cart(
             customer["user"].id, full_restaurant["menu_items"][0].id, 1
         )
-        order1 = checkout_service.checkout(customer["user"].id)
+        order1 = fulfillment_service.checkout(customer["user"].id)
 
         cart_service.add_item_to_cart(
             customer["user"].id, full_restaurant["menu_items"][1].id, 1
         )
-        order2 = checkout_service.checkout(customer["user"].id)
+        order2 = fulfillment_service.checkout(customer["user"].id)
 
         return {
             "full_restaurant": full_restaurant,

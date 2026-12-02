@@ -27,7 +27,7 @@ def test_checkout(full_restaurant, customer):
     assert response.status_code == status.HTTP_201_CREATED
 
     response = client.post(
-        "/api/checkout/", headers={"X-Token": customer["session"].token}
+        "/api/fulfillment/checkout/", headers={"X-Token": customer["session"].token}
     )
     assert response.status_code == status.HTTP_201_CREATED
     assert str(menu_item_id) in response.json()["items"]
@@ -53,7 +53,7 @@ def test_checkout_with_deactivated_menu_item_fails(full_restaurant, customer):
     )
 
     response = client.post(
-        "/api/checkout/", headers={"X-Token": customer["session"].token}
+        "/api/fulfillment/checkout/", headers={"X-Token": customer["session"].token}
     )
     assert response.status_code == status.HTTP_400_BAD_REQUEST
 
@@ -82,7 +82,7 @@ def test_checkout_uses_latest_price(full_restaurant, customer):
     )
 
     response = client.post(
-        "/api/checkout/", headers={"X-Token": customer["session"].token}
+        "/api/fulfillment/checkout/", headers={"X-Token": customer["session"].token}
     )
     assert response.status_code == status.HTTP_201_CREATED
     assert response.json()["total_price"] >= updated_price
