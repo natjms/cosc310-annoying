@@ -53,7 +53,7 @@ if any, to the repsentative data.
 -Visit http://localhost:8000/docs
 
 ### Frontend:
-This is provided as a Vite application. You can start it like so:
+This is provided as a Vite application. Make sure your backend is running at localhost:8000, since the frontend expects it to be at that address. You can start it like so:
 
 ```
 cd web
