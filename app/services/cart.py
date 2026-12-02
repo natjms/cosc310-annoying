@@ -42,7 +42,7 @@ def get_active_cart(user_id: ULID) -> Cart:
     )
 
     if not active_carts:
-        raise MissingValueException("no active cart was found")
+        raise MissingValueException("No active cart was found")
 
     return active_carts[0]
 
