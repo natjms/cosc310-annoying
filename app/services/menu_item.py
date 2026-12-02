@@ -11,14 +11,16 @@ from app.services.utils import maybe_ulid
 UPDATEABLE = {"name", "price", "is_active"}
 
 
-def list_menu_items(menu_id: ULID | str, include_inactive=bool) -> list[MenuItem]:
+def list_menu_items(
+    menu_id: ULID | str, include_inactive: bool = False
+) -> list[MenuItem]:
     if include_inactive:
         return menu_items.select(menu_id=menu_id)
     return menu_items.select(menu_id=menu_id, is_active=True)
 
 
 def list_restaurant_items(
-    restaurant_id: ULID | str, include_inactive=bool
+    restaurant_id: ULID | str, include_inactive: bool = False
 ) -> list[MenuItem]:
     if include_inactive:
         return menu_items.select(restaurant_id=restaurant_id)
@@ -57,49 +59,6 @@ def update_menu_item(menu_item_id: ULID | str, changes: dict) -> MenuItem:
     if bad := set(changes) - UPDATEABLE:
         raise ResourceConflictException(f"following fields failed: {sorted(bad)}")
     return menu_items.update(id=item.id, **changes)
-
-
-"""
-def delete_menu_item(menu_id: str, menu_item_id: str) -> None:
-    try:
-        menu = menus.unique(id=menu_id)
-        updated_menu_items = menu.items
-
-        item_ulid = maybe_ulid(menu_item_id)
-
-        if item_ulid in updated_menu_items:
-            del updated_menu_items[item_ulid]
-            menus.update(id=menu_id, items=updated_menu_items)
-        else:
-            raise MissingValueException("menu item not found in this menu")
-
-    except UniqueError:
-        raise MissingValueException("Menu doesn't exist")
-    except KeyError:
-        raise MissingValueException("Menu item can't be found")
-
-
-def deactivate_menu_item(menu_id: str, menu_item_id: str) -> None:
-    try:
-        menu = menus.unique(id=menu_id)
-        updated_menu_items = menu.items
-
-        item_ulid = maybe_ulid(menu_item_id)
-        item = updated_menu_items[item_ulid]
-
-        if item_ulid in updated_menu_items:
-            updated_menu_items[item_ulid] = MenuItem(
-                **{**item.model_dump(), "is_active": False}
-            )
-            menus.update(id=menu_id, items=updated_menu_items)
-        else:
-            raise MissingValueException("Menu item not found in this menu")
-
-    except UniqueError:
-        raise MissingValueException("Menu doesn't exist")
-    except KeyError:
-        raise MissingValueException("Menu item can't be found")
- """
 
 
 def set_menu_item_active(menu_item_id: ULID | str, is_active: bool) -> MenuItem:
