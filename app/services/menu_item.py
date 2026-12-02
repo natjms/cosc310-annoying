@@ -8,7 +8,7 @@ from app.services import menu as menu_service
 from app.services.utils import maybe_ulid
 
 # make sure other fields are *not* updateable
-UPDATEABLE = {"name", "price", "is_active"}
+UPDATEABLE_FIELDS = {"name", "price", "is_active"}
 
 
 def list_menu_items(
@@ -56,8 +56,10 @@ def update_menu_item(menu_item_id: ULID | str, changes: dict) -> MenuItem:
     item = get_menu_item(menu_item_id)
     changes = {k: v for k, v in changes.items() if v is not None}
     # verify changing the fields
-    if bad := set(changes) - UPDATEABLE:
-        raise ResourceConflictException(f"following fields failed: {sorted(bad)}")
+    if bad_field_check := set(changes) - UPDATEABLE_FIELDS:
+        raise ResourceConflictException(
+            f"following fields failed: {sorted(bad_field_check)}"
+        )
     return menu_items.update(id=item.id, **changes)
 
 
