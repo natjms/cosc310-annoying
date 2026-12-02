@@ -120,7 +120,9 @@ def post_restaurant(
     """
     guard_authorization(x_token, {"restaurateur"})
     try:
-        new_restaurant = create_restaurant(request.owner_id, request.name)
+        new_restaurant = create_restaurant(
+            request.owner_id, request.name, request.address
+        )
         response.status_code = status.HTTP_201_CREATED
         return new_restaurant
     except MissingValueException as e:

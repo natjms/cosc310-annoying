@@ -3,7 +3,6 @@ from .menu import Menu, PatchMenuRequest, PostMenuRequest
 from .menu_item import MenuItem
 from .order import Order, OrderItem
 from .restaurant import (
-    Address,
     PatchRestaurantRequest,
     PostRestaurantRequest,
     Restaurant,
