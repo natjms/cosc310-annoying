@@ -37,7 +37,7 @@ def test_attempt_to_update_duplicate_username_raises(user, helpers):
 
 def test_validate_credentials_with_invalid_account_raises():
     with pytest.raises(MissingValueException):
-        user_service.validate_credentials("non_existant_account", "password")
+        user_service.validate_credentials("non_existent_account", "password")
 
 
 def test_validate_credentials_with_incorrect_password_fails(user):
