@@ -8,6 +8,7 @@ from .menu_item import router as menu_item_router
 from .order import router as order_router
 from .restaurant import router as restaurant_router
 from .user import router as user_router
+from .report import router as report_router
 
 PREFIX = "/api"
 
@@ -23,3 +24,4 @@ api_router.include_router(cart_router)
 api_router.include_router(menu_router)
 api_router.include_router(order_router)
 api_router.include_router(fulfillment_router)
+api_router.include_router(report_router)
