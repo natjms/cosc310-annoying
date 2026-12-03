@@ -51,6 +51,8 @@ def create_user(
         return UserResponse(**new_user.model_dump())
     except ResourceConflictException as e:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=e.message)
+    except AuthorizationException as e:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=e.message)
 
 
 @router.patch("/{user_id}", summary="Update a user")
