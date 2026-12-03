@@ -8,6 +8,8 @@ __pycache__/
 .env*
 data-dev/
 !tests/.env.test
+!.env.docker-backend
+!web/.env.docker-frontend
 
 # Editor directories and files
 .vscode/*

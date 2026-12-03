@@ -20,7 +20,7 @@ def test_data(helpers):
 CORRECT_REGISTER_PAYLOAD = {
     "username": "test2",
     "email": "test2@example.com",
-    "password_plaintext": "AVeryStr0ngPassw0rd!",
+    "password_plaintext": "four word pass phrase",
 }
 
 
