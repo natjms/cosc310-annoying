@@ -1,17 +1,17 @@
 from typing import Annotated
-from ulid import ULID
 
 from fastapi import APIRouter, Header, HTTPException, Response, status
 from pydantic import AfterValidator, BaseModel
+from ulid import ULID
 
 import app.validators as v
 from app.exceptions import MissingValueException, ResourceConflictException
 from app.models import MenuItem
 from app.models.menu_item import PatchMenuItemRequest, PostMenuItemRequest
-from app.services.restaurant import guard_restaurant_ownership
-from app.services.menu import get_menu_by_id
 from app.services import menu_item as service
 from app.services.auth import guard_authorization
+from app.services.menu import get_menu_by_id
+from app.services.restaurant import guard_restaurant_ownership
 from tests.services.test_menu_item_services import menu_service
 
 router = APIRouter(prefix="/menu-items")

@@ -1,8 +1,7 @@
+from fastapi import HTTPException, status
 from ulid import ULID
 
-from fastapi import HTTPException, status
-
-from app.exceptions import MissingValueException, AuthenticationException
+from app.exceptions import AuthenticationException, MissingValueException
 from app.models.restaurant import Restaurant
 from app.repositories.repo import UniqueError
 from app.repositories.restaurant import restaurants
@@ -59,4 +58,7 @@ def guard_restaurant_ownership(restaurant_id: ULID, user_id: ULID) -> None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=e.message)
 
     if restaurant.owner_id != user_id:
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="You cannot manage this restaurant")
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="You cannot manage this restaurant",
+        )

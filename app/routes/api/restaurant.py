@@ -1,8 +1,8 @@
 from typing import Annotated
-from ulid import ULID
 
 from fastapi import APIRouter, Header, HTTPException, Response, status
 from pydantic import BaseModel
+from ulid import ULID
 
 from app.exceptions import MissingValueException
 from app.models.menu import Menu, PostMenuRequest
@@ -18,13 +18,11 @@ from app.services.menu import create_menu, list_restaurant_menus
 from app.services.restaurant import (
     create_restaurant,
     find_restaurant_by_id,
+    guard_restaurant_ownership,
     list_all_restaurants,
     update_restaurant,
 )
-from app.services.restaurant import (
-    delete_restaurant as delete_restaurant_service,
-    guard_restaurant_ownership
-)
+from app.services.restaurant import delete_restaurant as delete_restaurant_service
 from app.services.restaurant import (
     search_restaurants as search_restaurants_service,
 )

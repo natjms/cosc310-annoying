@@ -19,10 +19,10 @@ from app.services.menu import create_menu, list_restaurant_menus
 from app.services.restaurant import (
     create_restaurant,
     find_restaurant_by_id,
+    guard_restaurant_ownership,
     list_all_restaurants,
     search_restaurants,
     update_restaurant,
-    guard_restaurant_ownership
 )
 from app.services.user import find_user_by_id
 
