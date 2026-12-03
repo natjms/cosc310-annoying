@@ -1,17 +1,13 @@
 import pytest
 from fastapi import status
-from fastapi.testclient import TestClient
 from ulid import ULID
 
-from app import app
 from app.exceptions import ConstraintViolationException, MissingValueException
 from app.services import cart as cart_service
 from app.services import menu_item as menu_item_service
 
-client = TestClient(app)
 
-
-def test_checkout(full_restaurant, customer):
+def test_checkout(client, full_restaurant, customer):
     menu_item_id = full_restaurant["menu_items"][0].id
     response = client.post(
         f"/api/carts/activate?restaurant_id={full_restaurant['restaurant'].id}",
@@ -33,7 +29,7 @@ def test_checkout(full_restaurant, customer):
     assert str(menu_item_id) in response.json()["items"]
 
 
-def test_checkout_with_deactivated_menu_item_fails(full_restaurant, customer):
+def test_checkout_with_deactivated_menu_item_fails(client, full_restaurant, customer):
     menu_item_id = full_restaurant["menu_items"][0].id
     response = client.post(
         f"/api/carts/activate?restaurant_id={full_restaurant['restaurant'].id}",
@@ -56,7 +52,7 @@ def test_checkout_with_deactivated_menu_item_fails(full_restaurant, customer):
     assert response.status_code == status.HTTP_400_BAD_REQUEST
 
 
-def test_checkout_uses_latest_price(full_restaurant, customer):
+def test_checkout_uses_latest_price(client, full_restaurant, customer):
     menu_item_id = full_restaurant["menu_items"][0].id
     updated_price = 1_000_000
 
