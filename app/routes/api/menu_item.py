@@ -8,8 +8,8 @@ from app.exceptions import MissingValueException, ResourceConflictException
 from app.models import MenuItem
 from app.models.menu_item import PatchMenuItemRequest, PostMenuItemRequest
 from app.services import menu_item as service
+from app.services import menu as menu_service
 from app.services.auth import guard_authorization
-from tests.services.test_menu_item_services import menu_service
 
 router = APIRouter(prefix="/menu-items")
 
