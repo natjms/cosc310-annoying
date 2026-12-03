@@ -125,7 +125,7 @@ def post_menu_item(
         menu_data = menu_service.get_menu_by_id(menu)
         guard_restaurant_ownership(menu_data.restaurant_id, user.id)
 
-        new_menu_item = service.create_menu_item(menu, request.name, request.price)
+        new_menu_item = menu_item_service.create_menu_item(menu, request.name, request.price)
         response.status_code = status.HTTP_201_CREATED
         return new_menu_item
     except MissingValueException as e:
