@@ -48,11 +48,30 @@ if any, to the repsentative data.
 
 ## How to start the application
 
-### Backend:
+### Docker
+
+This application is dockerized! Everything you need to run the frontend and
+backend is defined in the `compose.yml`. Run:
+
+```
+docker compose up
+
+# To build the containers:
+docker compose up --build
+```
+
+With Docker, the backend accessible at <http://localhost:8000/> and The frontend
+is accessible at <http://localhost:8001/>. Note that the ports may be configured
+differently in local development; with Docker, they will always be 8000 & 8001
+respectively.
+
+### Local development
+
+#### Backend:
 -From the project root, run `python -m fastapi dev`
 -Visit http://localhost:8000/docs
 
-### Frontend:
+#### Frontend:
 This is provided as a Vite application. Make sure your backend is running at localhost:8000, since the frontend expects it to be at that address. You can start it like so:
 
 ```
