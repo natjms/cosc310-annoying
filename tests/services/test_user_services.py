@@ -3,6 +3,11 @@ import pytest
 from app.exceptions import MissingValueException, ResourceConflictException
 from app.services import user as user_service
 
+@pytest.fixture
+def user2(helpers):
+    yield helpers.mock_user("customer")
+    Helpers.wipe_repos("user", "role", "session")
+
 
 def test_register_and_retrieve_user(user):
     new_user = user_service.register_user(
@@ -18,6 +23,16 @@ def test_attempt_to_register_duplicate_username_raises(user):
         user = user_service.register_user(
             username=user.username, email=user.email, password_plaintext="password"
         )
+
+
+def test_attempt_to_update_duplicate_username_raises(user, helpers):
+    user2 = helpers.mock_user("customer")
+    with pytest.raises(ResourceConflictException):
+        user = user_service.update_user(user2.id, {
+            "username": user.username,
+            "email": user.email,
+            "password_plaintext": "password"
+        })
 
 
 def test_validate_credentials_with_invalid_account_raises():
