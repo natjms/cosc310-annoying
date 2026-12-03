@@ -88,7 +88,7 @@ def password_is_strong(value: str) -> str:
         range_ += len(digits)
 
     entropy = len(value) * math.log2(range_)
-    if entropy < 100:
+    if entropy < 50:
         raise ValueError(
             "Password isn't strong enough. You can make your password "
             + "stronger by making it longer and adding upper and lower case "
