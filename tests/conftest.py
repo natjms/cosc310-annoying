@@ -383,14 +383,14 @@ class AllDressed(BaseModel):
                 "liam_callahan",
                 "Trattoria Bellini",
                 [("Spicy Vodka Rigatoni", 1)],
-                OrderStatus.awaiting_deliverer,
+                OrderStatus.ready,
                 timedelta(days=1),
             ),
             (
                 "priya_nair",
                 "Trattoria Bellini",
                 [("Margherita Di Bufala", 1), ("Prosciutto & Arugula Pie", 2)],
-                OrderStatus.pending,
+                OrderStatus.placed,
                 timedelta(hours=2),
             ),
             # Harbor & Hearth Bakery (6 orders)
@@ -433,7 +433,7 @@ class AllDressed(BaseModel):
                 "tomas_herrera",
                 "Harbor & Hearth Bakery",
                 [("Smoked Turkey Focaccia", 2)],
-                OrderStatus.pending,
+                OrderStatus.placed,
                 timedelta(hours=4),
             ),
             # Kitsune Izakaya (4 orders)
@@ -462,7 +462,7 @@ class AllDressed(BaseModel):
                 "priya_nair",
                 "Kitsune Izakaya",
                 [("Black Garlic Tonkotsu Ramen", 2), ("Pan-Seared Pork Gyoza", 2)],
-                OrderStatus.awaiting_deliverer,
+                OrderStatus.ready,
                 timedelta(hours=12),
             ),
             # Yuzu Matcha House (3 orders)
@@ -484,7 +484,7 @@ class AllDressed(BaseModel):
                 "devon_brooks",
                 "Yuzu Matcha House",
                 [("Iced Ceremonial Matcha Latte", 3)],
-                OrderStatus.pending,
+                OrderStatus.placed,
                 timedelta(hours=1),
             ),
         ]
@@ -505,8 +505,18 @@ class AllDressed(BaseModel):
 
             if status == OrderStatus.cancelled:
                 order = order_service.cancel_order(order.id)
-            elif status != OrderStatus.pending:
-                order = order_service.set_order_status(order.id, status)
+            else:
+                flow_states = [
+                    OrderStatus.confirmed,
+                    OrderStatus.preparing,
+                    OrderStatus.ready,
+                    OrderStatus.out_for_delivery,
+                    OrderStatus.delivered,
+                ]
+                for step in flow_states:
+                    if order.status == status:
+                        break
+                    order = order_service.set_order_status(order.id, step)
 
             # repo-level call to give each order a now-relative timestamp
             order = order_repo.update(id=order.id, updated_at=now - age)
