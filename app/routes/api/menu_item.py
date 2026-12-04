@@ -2,14 +2,16 @@ from typing import Annotated
 
 from fastapi import APIRouter, Header, HTTPException, Response, status
 from pydantic import AfterValidator, BaseModel
+from ulid import ULID
 
 import app.validators as v
 from app.exceptions import MissingValueException, ResourceConflictException
 from app.models import MenuItem
 from app.models.menu_item import PatchMenuItemRequest, PostMenuItemRequest
-from app.services import menu_item as service
+from app.services import menu_item as menu_item_service
+from app.services import menu as menu_service
 from app.services.auth import guard_authorization
-from tests.services.test_menu_item_services import menu_service
+from app.services.restaurant import guard_restaurant_ownership
 
 router = APIRouter(prefix="/menu-items")
 
@@ -32,7 +34,7 @@ def get_all_menu_items(menu: str, include_inactive: bool = False) -> list[MenuIt
         menu_service.get_menu_by_id(menu)
     except MissingValueException as e:
         raise HTTPException(status_code=404, detail=e.message)
-    return service.list_menu_items(menu, include_inactive=include_inactive)
+    return menu_item_service.list_menu_items(menu, include_inactive=include_inactive)
 
 
 @router.get(
@@ -53,7 +55,7 @@ def get_menu_item_by_id(
         A single menu item.
     """
     try:
-        return service.get_menu_item(
+        return menu_item_service.get_menu_item(
             menu_item_id,
         )
     except MissingValueException as e:
@@ -73,7 +75,6 @@ def patch_menu_item(
     Update an existing menu ID
 
     Path arguments:
-        menu: The ID of the menu.
         menu_item_id: The ID of the menu item.
 
     Body arguments:
@@ -83,9 +84,13 @@ def patch_menu_item(
     Returns:
         A single menu item.
     """
-    guard_authorization(x_token, {"restaurateur"})
+    (user, *_) = guard_authorization(x_token, {"restaurateur"})
+
     try:
-        return service.update_menu_item(menu_item_id, request.model_dump())
+        menu_item = menu_item_service.get_menu_item(menu_item_id)
+        guard_restaurant_ownership(menu_item.restaurant_id, user.id)
+
+        return menu_item_service.update_menu_item(menu_item_id, request.model_dump())
     except ResourceConflictException as e:
         raise HTTPException(status_code=409, detail=e.message)
     except MissingValueException as e:
@@ -115,9 +120,12 @@ def post_menu_item(
     Returns:
         A single menu item.
     """
-    guard_authorization(x_token, {"restaurateur"})
+    (user, *_) = guard_authorization(x_token, {"restaurateur"})
     try:
-        new_menu_item = service.create_menu_item(menu, request.name, request.price)
+        menu_data = menu_service.get_menu_by_id(menu)
+        guard_restaurant_ownership(menu_data.restaurant_id, user.id)
+
+        new_menu_item = menu_item_service.create_menu_item(menu, request.name, request.price)
         response.status_code = status.HTTP_201_CREATED
         return new_menu_item
     except MissingValueException as e:
@@ -133,6 +141,6 @@ def delete_menu_item(
 ) -> None:
     guard_authorization(x_token, {"restaurateur"})
     try:
-        service.deactivate_menu_item(menu_item_id)
+        menu_item_service.deactivate_menu_item(menu_item_id)
     except MissingValueException as e:
         raise HTTPException(status_code=404, detail=e.message)

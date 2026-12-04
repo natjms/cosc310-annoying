@@ -1,13 +1,9 @@
 import pytest
 from fastapi import status
-from fastapi.testclient import TestClient
 from ulid import ULID
 
-from app import app
 from app.exceptions import AuthenticationException
 from app.services import auth as auth_service
-
-client = TestClient(app)
 
 
 @pytest.fixture
@@ -20,11 +16,11 @@ def test_data(helpers):
 CORRECT_REGISTER_PAYLOAD = {
     "username": "test2",
     "email": "test2@example.com",
-    "password_plaintext": "AVeryStr0ngPassw0rd!",
+    "password_plaintext": "four word pass phrase",
 }
 
 
-def test_register_and_retrieve_success(test_data):
+def test_register_and_retrieve_success(client, test_data):
     response = client.post(
         "/api/users/",
         headers={"Content-Type": "application/json"},
@@ -58,14 +54,14 @@ def test_register_and_retrieve_success(test_data):
         {**CORRECT_REGISTER_PAYLOAD, "password_plaintext": "weak"},
     ],
 )
-def test_validation_errors_in_user_registration(test_data, payload):
+def test_validation_errors_in_user_registration(client, test_data, payload):
     response = client.post(
         "/api/users/", headers={"Content-Type": "application/json"}, json=payload
     )
     assert response.status_code == status.HTTP_422_UNPROCESSABLE_CONTENT
 
 
-def test_cant_register_duplicate_email(test_data):
+def test_cant_register_duplicate_email(client, test_data):
     response = client.post(
         "/api/users/",
         headers={"Content-Type": "application/json"},
@@ -74,7 +70,7 @@ def test_cant_register_duplicate_email(test_data):
     assert response.status_code == status.HTTP_409_CONFLICT
 
 
-def test_cant_register_duplicate_username(test_data):
+def test_cant_register_duplicate_username(client, test_data):
     response = client.post(
         "/api/users/",
         headers={"Content-Type": "application/json"},
@@ -83,12 +79,12 @@ def test_cant_register_duplicate_username(test_data):
     assert response.status_code == status.HTTP_409_CONFLICT
 
 
-def test_retrieve_user_without_session_fails(test_data):
+def test_retrieve_user_without_session_fails(client, test_data):
     response = client.get(f"/api/users/{test_data['user'].id}")
     assert response.status_code == status.HTTP_422_UNPROCESSABLE_CONTENT
 
 
-def test_retrieve_someone_elses_user_fails(test_data):
+def test_retrieve_someone_elses_user_fails(client, test_data):
     response = client.post(
         "/api/users/",
         headers={"Content-Type": "application/json"},
@@ -107,7 +103,7 @@ def test_retrieve_someone_elses_user_fails(test_data):
     "payload",
     [{"username": "updated_username"}, {"email": "updated_email@example.com"}],
 )
-def test_update_user_successfully(test_data, payload):
+def test_update_user_successfully(client, test_data, payload):
     response = client.patch(
         f"/api/users/{test_data['user'].id}",
         headers={
@@ -131,7 +127,7 @@ def test_update_user_successfully(test_data, payload):
         {"password_plaintext": "weak"},
     ],
 )
-def test_update_user_with_invalid_payload(test_data, payload):
+def test_update_user_with_invalid_payload(client, test_data, payload):
     response = client.patch(
         f"/api/users/{test_data['user'].id}",
         headers={
@@ -144,7 +140,7 @@ def test_update_user_with_invalid_payload(test_data, payload):
     assert response.status_code == status.HTTP_422_UNPROCESSABLE_CONTENT
 
 
-def test_update_password_successfully(test_data):
+def test_update_password_successfully(client, test_data):
     response = client.patch(
         f"/api/users/{test_data['user'].id}",
         headers={
@@ -162,7 +158,7 @@ def test_update_password_successfully(test_data):
     auth_service.log_in(test_data["user"].username, "AVeryStr0ngPassw0rd!Updated")
 
 
-def test_deactivate_account(test_data):
+def test_deactivate_account(client, test_data):
     response = client.delete(
         f"/api/users/{test_data['user'].id}",
         headers={"X-Token": test_data["session"].token},
@@ -172,7 +168,7 @@ def test_deactivate_account(test_data):
         auth_service.log_in(test_data["user"].username, "AVeryStr0ngPassw0rd!")
 
 
-def test_deactivate_someone_elses_account_fails(test_data):
+def test_deactivate_someone_elses_account_fails(client, test_data):
 
     response = client.post(
         "/api/users/",

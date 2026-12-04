@@ -19,6 +19,8 @@ from app.models.user import User  # noqa: E402
 from app.repositories.cart import carts as cart_repo  # noqa: E402
 from app.repositories.order import orders as order_repo  # noqa: E402
 from app.repositories.repo import Id  # noqa: E402
+from fastapi.testclient import TestClient
+from app.server import app
 from app.services import auth as auth_service  # noqa: E402
 from app.services import cart as cart_service  # noqa: E402
 from app.services import fulfillment as fulfillment_service  # noqa: E402
@@ -120,6 +122,10 @@ class Helpers:
 @pytest.fixture
 def helpers():
     return Helpers
+
+@pytest.fixture
+def client():
+    return TestClient(app)
 
 
 @pytest.fixture

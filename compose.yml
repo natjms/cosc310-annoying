@@ -1,0 +1,23 @@
+services:
+  backend:
+    container_name: annoying-backend
+    image: annoying-backend:latest
+    build:
+      context: .
+      dockerfile: Dockerfile-backend
+    ports:
+      - 8000:8000
+    volumes:
+      - type: bind
+        source: ./data/
+        target: /project/data
+  frontend:
+    container_name: annoying-frontend
+    image: annoying-frontend:latest
+    build:
+      context: .
+      dockerfile: Dockerfile-frontend
+    ports:
+      - 8001:8001
+    links:
+      - backend

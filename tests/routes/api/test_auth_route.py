@@ -1,16 +1,12 @@
 import pytest
 from fastapi import status
-from fastapi.testclient import TestClient
 from ulid import ULID
 
-from app import app
 from app.exceptions import AuthenticationException
 from app.services import session as session_service
 
-client = TestClient(app)
 
-
-def test_login_successful(user):
+def test_login_successful(client, user):
     response = client.post(
         "/api/auth/login",
         headers={"Content-Type": "application/json"},
@@ -24,7 +20,7 @@ def test_login_successful(user):
     assert "token" in response.json()
 
 
-def test_login_fails_with_incorrect_credentials(user):
+def test_login_fails_with_incorrect_credentials(client, user):
     response = client.post(
         "/api/auth/login",
         headers={"Content-Type": "application/json"},
@@ -37,7 +33,7 @@ def test_login_fails_with_incorrect_credentials(user):
     assert response.status_code == status.HTTP_401_UNAUTHORIZED
 
 
-def test_login_fails_with_insufficient_credentials():
+def test_login_fails_with_insufficient_credentials(client):
     response = client.post(
         "/api/auth/login",
         headers={"Content-Type": "application/json"},
@@ -47,7 +43,7 @@ def test_login_fails_with_insufficient_credentials():
     assert response.status_code == status.HTTP_422_UNPROCESSABLE_CONTENT
 
 
-def test_logout_successfully(user):
+def test_logout_successfully(client, user):
     response = client.post(
         "/api/auth/login",
         headers={"Content-Type": "application/json"},
@@ -65,7 +61,7 @@ def test_logout_successfully(user):
     assert not session_service.session_is_valid(session["token"])
 
 
-def test_cannot_logout_with_non_existant_session():
+def test_cannot_logout_with_non_existent_session(client):
     response = client.post("/api/auth/logout", headers={"X-Token": "faketoken"})
 
     assert response.status_code == status.HTTP_401_UNAUTHORIZED

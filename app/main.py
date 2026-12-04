@@ -15,7 +15,7 @@ from pathlib import Path  # noqa:E402
 
 from fastapi import FastAPI  # noqa:E402
 
-from app import app  # noqa:E402
+from .server import app  # noqa:E402
 
 
 @asynccontextmanager

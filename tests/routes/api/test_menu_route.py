@@ -1,13 +1,8 @@
 import pytest
-from fastapi.testclient import TestClient
 from ulid import ULID
 
-from app import app
 
-client = TestClient(app)
-
-
-def test_create_and_retrieve_menu(full_restaurant):
+def test_create_and_retrieve_menu(client, full_restaurant):
 
     response = client.post(
         f"/api/menus/",
