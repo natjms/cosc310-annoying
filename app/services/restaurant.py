@@ -3,9 +3,11 @@ from ulid import ULID
 
 from app.exceptions import AuthenticationException, MissingValueException
 from app.models.restaurant import Restaurant
+from app.models.role import RoleName
 from app.repositories.repo import UniqueError
 from app.repositories.restaurant import restaurants
 from app.services.user import find_user_by_id
+from app.services.role import user_has_role
 
 
 def list_all_restaurants() -> list[Restaurant]:
@@ -56,6 +58,9 @@ def guard_restaurant_ownership(restaurant_id: ULID, user_id: ULID) -> None:
         restaurant = find_restaurant_by_id(restaurant_id)
     except MissingValueException as e:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=e.message)
+
+    if user_has_role(user_id, RoleName.admin):
+        return
 
     if restaurant.owner_id != user_id:
         raise HTTPException(
