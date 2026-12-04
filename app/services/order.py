@@ -11,6 +11,7 @@ from app.models.order import (
 )
 from app.models.order_item import OrderItem
 from app.repositories.order import orders
+from app.repositories.repo import UniqueError
 from app.services.restaurant import find_restaurants_by_owner
 
 from .utils import utc_timestamp_now
@@ -83,24 +84,35 @@ def get_order_by_id(order_id: ULID) -> Order:
         raise MissingValueException("Order not found")
 
 
-def set_order_status(order_id: ULID, status: OrderStatus) -> Order:
+def set_order_status(
+    order_id: ULID, status: OrderStatus, driver_id: ULID | None = None
+) -> Order:
     order = get_order_by_id(order_id)
-    if status == order.status:
+
+    if status == order.status and (driver_id is None or driver_id == order.driver_id):
         return orders.update(id=order_id, status=status)
+
     if status not in ORDER_STATE_TRANSITIONS[order.status]:
         raise ConstraintViolationException(
             "It is not possible to change " + f"{order.status} to {status}"
         )
+
     time_now = datetime.now(UTC)
-    return orders.update(
-        id=order.id,
-        status=status,
-        updated_at=time_now,
-        status_history=[
+
+    update_order = {
+        "id": order.id,
+        "status": status,
+        "updated_at": time_now,
+        "status_history": [
             *order.status_history,
             OrderStatusChanges(status=status, changed_at=time_now),
         ],
-    )
+    }
+
+    if driver_id is not None:
+        update_order["driver_id"] = driver_id
+
+    return orders.update(**update_order)
 
 
 def cancel_order(order_id: ULID) -> Order:

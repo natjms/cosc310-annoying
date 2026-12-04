@@ -1,11 +1,46 @@
 from ulid import ULID
 
+import app.services.delivery as driver_service
+import app.services.order as order_service
+import app.services.user as user_service
 from app.exceptions import ConstraintViolationException
 from app.models.order import Order, OrderStatus
 from app.models.order_item import OrderItem
 from app.services.cart import clear_cart, get_active_cart
 from app.services.menu_item import get_menu_item
-from app.services.order import create_order
+
+
+def init_delivery(order_id: ULID, driver_id: ULID) -> Order:
+    order = order_service.get_order_by_id(order_id)
+    if order.status != OrderStatus.ready:
+        raise ConstraintViolationException("Order isnt ready.")
+
+    driver = driver_service.get_driver(driver_id)
+    if driver.is_busy:
+        raise ConstraintViolationException("Driver is busy.")
+
+    updated_order = order_service.set_order_status(
+        order.id, OrderStatus.out_for_delivery, driver_id=driver_id
+    )
+    driver_service.update_driver(driver_id, {"is_busy": True})
+    return updated_order
+
+
+def finish_delivery(order_id: ULID) -> Order:
+    order = order_service.get_order_by_id(order_id)
+
+    if order.status != OrderStatus.out_for_delivery:
+        raise ConstraintViolationException(
+            "Order must be out for delivery to be marked as delivered."
+        )
+
+    if not order.driver_id:
+        raise ConstraintViolationException("Order has no assigned driver.")
+
+    updated_order = order_service.set_order_status(order.id, OrderStatus.delivered)
+
+    driver_service.update_driver(order.driver_id, {"is_busy": False})
+    return updated_order
 
 
 def checkout(user_id: ULID) -> Order:
@@ -46,7 +81,7 @@ def checkout(user_id: ULID) -> Order:
         order_items[menu_item.id] = order_item
         total += menu_item.price * cart_item.quantity
 
-    order = create_order(
+    order = order_service.create_order(
         user_id=user_id,
         restaurant_id=cart.restaurant_id,
         items=order_items,

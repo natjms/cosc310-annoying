@@ -47,6 +47,7 @@ class Order(BaseModel):
     status_history: list[OrderStatusChanges] = []
     delivery_address: str = ""
     total_price: float = 0
+    driver_id: ULID | None = None
 
 
 class PatchOrderRequest(BaseModel):

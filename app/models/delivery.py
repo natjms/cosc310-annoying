@@ -6,3 +6,4 @@ class Driver(BaseModel):
     id: ULID
     name: str
     is_active: bool = True
+    is_busy: bool = False

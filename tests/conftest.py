@@ -11,6 +11,7 @@ from fastapi.testclient import TestClient
 from app.server import app
 from app.services import auth as auth_service  # noqa: E402
 from app.services import cart as cart_service  # noqa: E402
+from app.services import delivery as delivery_service  # noqa: E402
 from app.services import fulfillment as fulfillment_service  # noqa: E402
 from app.services import menu as menu_service  # noqa: E402
 from app.services import menu_item as menu_item_service  # noqa: E402
@@ -136,5 +137,12 @@ def full_restaurant():
 def full_checkout():
     yield Helpers.mock_full_checkout()
     Helpers.wipe_repos(
-        "user", "session", "role", "restaurant", "menu", "menu_item", "order", "cart"
+        "user",
+        "session",
+        "role",
+        "restaurant",
+        "menu",
+        "menu_item",
+        "order",
+        "cart",
     )
