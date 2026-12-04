@@ -42,6 +42,9 @@ def guard_authorization(x_token: str, required_roles: set[RoleName]) -> list[Rol
     """
     (user, session) = guard_authentication(x_token)
 
+    if role_service.user_has_role(user.id, RoleName.admin):
+        return (user, roles, session)
+
     if not role_service.user_has_any_roles_of(user.id, required_roles):
         allowed_roles = ", ".join(required_roles)
         raise HTTPException(
