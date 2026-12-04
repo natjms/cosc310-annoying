@@ -61,7 +61,7 @@ def test_logout_successfully(client, user):
     assert not session_service.session_is_valid(session["token"])
 
 
-def test_cannot_logout_with_non_existant_session(client):
+def test_cannot_logout_with_non_existent_session(client):
     response = client.post("/api/auth/logout", headers={"X-Token": "faketoken"})
 
     assert response.status_code == status.HTTP_401_UNAUTHORIZED
