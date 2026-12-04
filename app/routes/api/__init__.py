@@ -7,9 +7,9 @@ from .fulfillment import router as fulfillment_router
 from .menu import router as menu_router
 from .menu_item import router as menu_item_router
 from .order import router as order_router
+from .report import router as report_router
 from .restaurant import router as restaurant_router
 from .user import router as user_router
-from .report import router as report_router
 
 PREFIX = "/api"
 

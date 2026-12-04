@@ -8,6 +8,8 @@ from pydantic import BaseModel
 
 load_dotenv("tests/.env.test")
 
+from fastapi.testclient import TestClient
+
 from app.models.cart import Cart  # noqa: E402
 from app.models.menu import Menu  # noqa: E402
 from app.models.menu_item import MenuItem  # noqa: E402
@@ -19,8 +21,6 @@ from app.models.user import User  # noqa: E402
 from app.repositories.cart import carts as cart_repo  # noqa: E402
 from app.repositories.order import orders as order_repo  # noqa: E402
 from app.repositories.repo import Id  # noqa: E402
-from fastapi.testclient import TestClient
-
 from app.server import app
 from app.services import auth as auth_service  # noqa: E402
 from app.services import cart as cart_service  # noqa: E402

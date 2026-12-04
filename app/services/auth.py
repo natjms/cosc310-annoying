@@ -2,13 +2,13 @@ from typing import Annotated
 
 from fastapi import Header, HTTPException
 
-from app.models.user import User
 import app.services.role as role_service
 import app.services.session as session_service
 import app.services.user as user_service
 from app.exceptions import AuthenticationException, MissingValueException
 from app.models.role import RoleName
 from app.models.session import Session
+from app.models.user import User
 
 
 def guard_authentication(x_token: str):
@@ -31,7 +31,9 @@ def guard_authentication(x_token: str):
     return (user, session)
 
 
-def guard_authorization(x_token: str, required_roles: set[RoleName]) -> tuple[User, set[RoleName], Session]:
+def guard_authorization(
+    x_token: str, required_roles: set[RoleName]
+) -> tuple[User, set[RoleName], Session]:
     """
     Function invoked at the start of a route function to ensure only
     authenticated users with one of a set of roles can access it

@@ -1,12 +1,12 @@
-
 from app.services.report import create_composite_report, create_restaurant_report
 from tests.conftest import AllDressed
 
 
 def test_restaurant_report(all_dressed: AllDressed):
     first_restaurant_id = next(iter(all_dressed.restaurants.keys()))
-    assert str(create_restaurant_report(first_restaurant_id)) == \
-"""-- Trattoria Bellini --
+    assert (
+        str(create_restaurant_report(first_restaurant_id))
+        == """-- Trattoria Bellini --
 Total order count: 7
 Total revenue, in progress: 246.0
 Total revenue, confirmed: 140.0
@@ -18,11 +18,14 @@ Most ordered items (4):
 - Handmade Pasta > Spicy Vodka Rigatoni             \tx3\t$48.00
 - Wood-Fired Pizzas > Prosciutto & Arugula Pie      \tx1\t$18.50
 - Wood-Fired Pizzas > Margherita Di Bufala          \tx1\t$15.00"""
+    )
+
 
 def test_composite_report(all_dressed: AllDressed):
     all_restaurant_ids = list(all_dressed.restaurants.keys())
-    assert str(create_composite_report(all_restaurant_ids)) == \
-"""-- Composite report of 4 restaurants --
+    assert (
+        str(create_composite_report(all_restaurant_ids))
+        == """-- Composite report of 4 restaurants --
 Total order count: 20
 Total revenue, in progress: 540.75
 Total revenue, confirmed: 304.75
@@ -42,3 +45,4 @@ Most ordered items (12):
 - Wood-Fired Pizzas > Margherita Di Bufala          \tx1\t$15.00
 - Ramen & Rice Bowls > Crispy Katsu Curry Bowl      \tx1\t$16.50
 - Artisan Sandwiches > Smoked Turkey Focaccia       \tx1\t$13.75"""
+    )

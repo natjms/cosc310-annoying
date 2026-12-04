@@ -1,8 +1,8 @@
 from typing import Annotated
 
 from fastapi import APIRouter, Header, HTTPException, Response, status
-from ulid import ULID
 from pydantic import BaseModel
+from ulid import ULID
 
 import app.services.menu as service
 from app.exceptions import MissingValueException

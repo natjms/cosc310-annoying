@@ -1,6 +1,6 @@
 from abc import ABC, abstractmethod
 from collections.abc import Iterable
-from datetime import datetime, timezone
+from datetime import UTC, datetime, timezone
 from typing import Final, override
 
 from pydantic import BaseModel, Field, computed_field
@@ -16,30 +16,30 @@ from app.repositories.order import orders
 from app.repositories.repo import Id
 from app.repositories.restaurant import restaurants
 
-PENDING_STATUSES: Final = frozenset((
-    OrderStatus.placed,
-    OrderStatus.confirmed,
-    OrderStatus.preparing
-))
-DELIVERING_STATUSES: Final = frozenset((
-    OrderStatus.ready,
-    OrderStatus.out_for_delivery,
-))
-DONE_STATUSES: Final = frozenset((
-    OrderStatus.delivered,
-))
-CANCELLED_STATUSES: Final = frozenset((
-    OrderStatus.cancelled,
-))
+PENDING_STATUSES: Final = frozenset(
+    (OrderStatus.placed, OrderStatus.confirmed, OrderStatus.preparing)
+)
+DELIVERING_STATUSES: Final = frozenset(
+    (
+        OrderStatus.ready,
+        OrderStatus.out_for_delivery,
+    )
+)
+DONE_STATUSES: Final = frozenset((OrderStatus.delivered,))
+CANCELLED_STATUSES: Final = frozenset((OrderStatus.cancelled,))
 
-WIP_STATUSES: Final = frozenset((
-    *PENDING_STATUSES,
-    *DELIVERING_STATUSES,
-))
-OK_STATUSES: Final = frozenset((
-    *WIP_STATUSES,
-    *DONE_STATUSES,
-))
+WIP_STATUSES: Final = frozenset(
+    (
+        *PENDING_STATUSES,
+        *DELIVERING_STATUSES,
+    )
+)
+OK_STATUSES: Final = frozenset(
+    (
+        *WIP_STATUSES,
+        *DONE_STATUSES,
+    )
+)
 
 
 class ReportItem(BaseModel):
@@ -101,7 +101,6 @@ class ReportMenuItemSum(BaseModel):
 
 
 class BaseReport(BaseModel, ABC):
-
     @computed_field
     @property
     @abstractmethod
@@ -118,7 +117,6 @@ class BaseReport(BaseModel, ABC):
         has_status: Iterable[OrderStatus] = OK_STATUSES,
     ) -> Iterable[tuple[Order, frozenset[ReportItem]]]: ...
 
-
     def every_order_item(
         self,
         has_status: Iterable[OrderStatus] = OK_STATUSES,
@@ -128,13 +126,8 @@ class BaseReport(BaseModel, ABC):
                 for _ in range(0, item.order_item.quantity):
                     yield order, item
 
-
-    def count_orders(
-        self,
-        has_status: Iterable[OrderStatus] = OK_STATUSES
-    ) -> int:
+    def count_orders(self, has_status: Iterable[OrderStatus] = OK_STATUSES) -> int:
         return sum(1 for _ in self.every_order(has_status=has_status))
-
 
     @computed_field
     @property
@@ -161,16 +154,16 @@ class BaseReport(BaseModel, ABC):
     def order_count_cancelled(self) -> int:
         return self.count_orders(has_status=CANCELLED_STATUSES)
 
-
     def calculate_total_revenue(
         self,
         has_status: Iterable[OrderStatus] = OK_STATUSES,
     ) -> float:
-        return sum(map(
-            lambda x: x[1].order_item.price_at_order_time,
-            self.every_order_item(has_status=has_status),
-        ))
-
+        return sum(
+            map(
+                lambda x: x[1].order_item.price_at_order_time,
+                self.every_order_item(has_status=has_status),
+            )
+        )
 
     @computed_field
     @property
@@ -181,7 +174,6 @@ class BaseReport(BaseModel, ABC):
     @property
     def total_revenue_done(self) -> float:
         return self.calculate_total_revenue(has_status=DONE_STATUSES)
-
 
     @computed_field
     @property
@@ -195,13 +187,11 @@ class BaseReport(BaseModel, ABC):
         total_count = self.total_order_count
         return self.order_count_cancelled / total_count if total_count != 0 else 0
 
-
     @computed_field
     @property
     def average_order_value(self) -> float:
         ok_count = self.order_count_ok
         return self.total_revenue_ok / ok_count if ok_count != 0 else 0
-
 
     @computed_field
     @property
@@ -253,7 +243,7 @@ class BaseReport(BaseModel, ABC):
             f"Most ordered items ({len(most_ordered_items)}):",
             *map(lambda s: f"- {s}", most_ordered_items),
         ]
-        return '\n'.join(lines)
+        return "\n".join(lines)
 
 
 class RestaurantReport(BaseReport):
@@ -311,7 +301,11 @@ class CompositeReport(BaseReport):
 
 
 def _fix_datetime_tz(dt: datetime) -> datetime:
-    return dt.replace(tzinfo=timezone.utc) if dt.tzinfo is None else dt.astimezone(timezone.utc)
+    return (
+        dt.replace(tzinfo=UTC)
+        if dt.tzinfo is None
+        else dt.astimezone(UTC)
+    )
 
 
 def create_restaurant_report(
@@ -327,24 +321,29 @@ def create_restaurant_report(
     selected_menus = menus.select(restaurant_id=restaurant_id)
     selected_menu_items = menu_items.select(restaurant_id=restaurant_id)
 
-    selected_orders = list(filter(
-        lambda o: range_start_at <= _fix_datetime_tz(o.updated_at) <= range_end_at,
-        orders.select(restaurant_id=restaurant_id),
-    ))
+    selected_orders = list(
+        filter(
+            lambda o: range_start_at <= _fix_datetime_tz(o.updated_at) <= range_end_at,
+            orders.select(restaurant_id=restaurant_id),
+        )
+    )
 
     menu_by_id = {menu.id: menu for menu in selected_menus}
     menu_item_by_id = {item.id: item for item in selected_menu_items}
 
     materialized_orders = list(
-        (order, frozenset(
-            ReportItem(
-                order=order,
-                order_item=item,
-                menu=menu_by_id[item.menu_id],
-                menu_item=menu_item_by_id[item.menu_item_id],
-            )
-            for item in order.items.values()
-        ))
+        (
+            order,
+            frozenset(
+                ReportItem(
+                    order=order,
+                    order_item=item,
+                    menu=menu_by_id[item.menu_id],
+                    menu_item=menu_item_by_id[item.menu_item_id],
+                )
+                for item in order.items.values()
+            ),
+        )
         for order in selected_orders
     )
 
