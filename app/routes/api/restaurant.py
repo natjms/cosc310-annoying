@@ -2,6 +2,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Header, HTTPException, Response, status
 from pydantic import BaseModel
+from ulid import ULID
 
 from app.exceptions import MissingValueException
 from app.models.menu import Menu, PostMenuRequest
@@ -17,12 +18,11 @@ from app.services.menu import create_menu, list_restaurant_menus
 from app.services.restaurant import (
     create_restaurant,
     find_restaurant_by_id,
+    guard_restaurant_ownership,
     list_all_restaurants,
     update_restaurant,
 )
-from app.services.restaurant import (
-    delete_restaurant as delete_restaurant_service,
-)
+from app.services.restaurant import delete_restaurant as delete_restaurant_service
 from app.services.restaurant import (
     search_restaurants as search_restaurants_service,
 )
@@ -87,11 +87,13 @@ def get_restaurant_by_id(restaurant_id: str) -> Restaurant:
     summary="Updates a restaurant",
 )
 def patch_restaurant(
-    restaurant_id: str,
+    restaurant_id: ULID,
     request: PatchRestaurantRequest,
     x_token: Annotated[str, Header()],
 ) -> Restaurant:
-    guard_authorization(x_token, {"restaurateur"})
+    (user, *_) = guard_authorization(x_token, {"restaurateur"})
+    guard_restaurant_ownership(restaurant_id, user.id)
+
     try:
         return update_restaurant(restaurant_id, request.model_dump())
     except UniqueError:
@@ -137,7 +139,9 @@ def delete_restaurant(
     restaurant_id: str,
     x_token: Annotated[str, Header()],
 ) -> None:
-    guard_authorization(x_token, {"restaurateur"})
+    (user, *_) = guard_authorization(x_token, {"restaurateur"})
+    guard_restaurant_ownership(restaurant_id, user.id)
+
     try:
         delete_restaurant_service(restaurant_id)
     except MissingValueException:
