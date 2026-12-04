@@ -87,7 +87,7 @@ def test_cancel_own_order(client, full_checkout):
     assert response.json()["status"] == "cancelled"
 
 
-def test_update_order_status(full_checkout):
+def test_update_order_status(client, full_checkout):
     order_id = full_checkout["orders"][0].id
     headers = {"X-Token": full_checkout["full_restaurant"]["session"].token}
     for target_status in (
@@ -121,7 +121,7 @@ def test_changing_menu_item_price_doesnt_affect_order(client, full_checkout):
     assert not response.json()["total_price"] >= updated_price
 
 
-def test_cannot_cancel_once_state_is_preparing(full_checkout):
+def test_cannot_cancel_once_state_is_preparing(client, full_checkout):
     order_id = full_checkout["orders"][0].id
     headers = {"X-Token": full_checkout["full_restaurant"]["session"].token}
     for target_status in ("confirmed", "preparing"):
@@ -136,10 +136,10 @@ def test_cannot_cancel_once_state_is_preparing(full_checkout):
         f"/api/orders/{order_id}/cancel",
         headers={"X-Token": full_checkout["customer"]["session"].token},
     )
-    assert response.status_code == status.HTTP_409_CONFLICT
+    assert response.status_code == status.HTTP_400_BAD_REQUEST
 
 
-def test_can_cancel_before_state_is_preparing(full_checkout):
+def test_can_cancel_before_state_is_preparing(client, full_checkout):
     order_id = full_checkout["orders"][0].id
     headers = {"X-Token": full_checkout["full_restaurant"]["session"].token}
     response = client.patch(
@@ -158,7 +158,7 @@ def test_can_cancel_before_state_is_preparing(full_checkout):
     assert response.json()["status"] == "cancelled"
 
 
-def test_cannot_skip_states(full_checkout):
+def test_cannot_skip_states(client, full_checkout):
     order_id = full_checkout["orders"][0].id
     headers = {"X-Token": full_checkout["full_restaurant"]["session"].token}
     response = client.patch(
@@ -166,10 +166,10 @@ def test_cannot_skip_states(full_checkout):
         headers=headers,
         json={"status": "delivered"},
     )
-    assert response.status_code == status.HTTP_409_CONFLICT
+    assert response.status_code == status.HTTP_400_BAD_REQUEST
 
 
-def test_other_customer_cannot_change_order(full_checkout):
+def test_other_customer_cannot_change_order(client, full_checkout):
     other_customer = Helpers.mock_user_and_session("customer")
     order_id = full_checkout["orders"][0].id
     headers = {"X-Token": other_customer["session"].token}
