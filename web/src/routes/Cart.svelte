@@ -39,36 +39,24 @@
         return { ...cart, resolvedItems: itemsWithDetails, totalPrice: total };
     }
 
-    async function loadCarts() {
+    async function loadCart() {
         loading = true;
         error = "";
         restaurantName = "";
         try {
-            if (restaurantId) {
-                const cart = await apiCall(`/carts/${restaurantId}`);
-
-                if (Object.keys(cart.items).length > 0) {
-                    const resolved = await resolveCartItems(cart);
-                    resolved.restaurantId = restaurantId;
-                    cartsToDisplay = [resolved];
-                } else {
-                    cartsToDisplay = [];
-                }
+            const active_cart = await apiCall("/carts/")
+                .catch(error => {
+                    console.info(error);
+                    if (error.status === 404) {
+                        throw new Error("you aren't currently shopping from any restaurants. try adding something to your cart");
+                    }
+                });
+            if (Object.keys(active_cart.items).length > 0) {
+                const resolved = await resolveCartItems(active_cart);
+                resolved.restaurantId = restaurantId;
+                cartsToDisplay = [resolved];
             } else {
-                const restaurants = await apiCall("/restaurants/");
-                let allCarts = [];
-                for (const r of restaurants) {
-                    try {
-                        const cart = await apiCall(`/carts/${r.id}`);
-                        if (Object.keys(cart.items).length > 0) {
-                            const resolved = await resolveCartItems(cart);
-                            resolved.restaurantName = r.name;
-                            resolved.restaurantId = r.id;
-                            allCarts.push(resolved);
-                        }
-                    } catch (e) {}
-                }
-                cartsToDisplay = allCarts;
+                cartsToDisplay = [];
             }
         } catch (e) {
             error = e.message;
@@ -78,14 +66,14 @@
     }
 
     $: if (restaurantId !== undefined) {
-        loadCarts();
+        loadCart();
     }
 
     async function checkout(cartId) {
         try {
             const cartToCheckout = cartsToDisplay.find((c) => c.id === cartId);
             await apiCall(
-                `/orders/?restaurant_id=${cartToCheckout.restaurantId}`,
+                "/fulfillment/checkout",
                 "POST",
             );
             alert("order placed successfully!");
@@ -94,14 +82,14 @@
                 dispatch("checkout");
             }
         } catch (e) {
-            alert("uh oh checkout failed  " + e.message);
+            alert("uh oh checkout failed: " + e.message);
         }
     }
 
     async function removeItem(restaurantId, itemId) {
         try {
-            await apiCall(`/carts/${restaurantId}/items/${itemId}`, "DELETE");
-            await loadCarts();
+            await apiCall(`/carts/${itemId}`, "DELETE");
+            await loadCart();
         } catch (e) {
             alert("uh oh removing items failed: " + e.message);
         }

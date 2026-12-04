@@ -24,16 +24,18 @@ export async function apiCall(endpoint, method = "GET", body = null) {
 
   if (response.status == 401) {
     localStorage.removeItem("token");
-    window.location.href = "/";
-    throw new Error("you are not authorized");
+    localStorage.removeItem("user");
+    localStorage.removeItem("roles");
+    throw new Error((await response.json()).detail);
   }
 
   if (!response.ok) {
-    const errorBody = await response.text();
-    throw new Error(errorBody || "sorry something went wrong");
+    let error = new Error((await response.json()).detail);
+    error.status = response.status;
+    throw error;
   }
 
-  if (response.status == 201) {
+  if (response.status == 204) {
     return null;
   }
 
