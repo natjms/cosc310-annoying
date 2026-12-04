@@ -1,9 +1,14 @@
-from datetime import datetime
+from datetime import UTC, datetime
 
 from ulid import ULID
 
-from app.exceptions import MissingValueException
-from app.models.order import Order, OrderStatus
+from app.exceptions import ConstraintViolationException, MissingValueException
+from app.models.order import (
+    ORDER_STATE_TRANSITIONS,
+    Order,
+    OrderStatus,
+    OrderStatusChanges,
+)
 from app.models.order_item import OrderItem
 from app.repositories.order import orders
 from app.services.restaurant import find_restaurants_by_owner
@@ -28,7 +33,7 @@ def create_order(
         items=items,
         total_price=total_price,
         updated_at=utc_timestamp_now(),
-        status=OrderStatus.pending,
+        status=OrderStatus.placed,
     )
 
 
@@ -79,16 +84,24 @@ def get_order_by_id(order_id: ULID) -> Order:
 
 
 def set_order_status(order_id: ULID, status: OrderStatus) -> Order:
-    get_order_by_id(order_id)
-    return orders.update(id=order_id, status=status)
+    order = get_order_by_id(order_id)
+    if status == order.status:
+        return orders.update(id=order_id, status=status)
+    if status not in ORDER_STATE_TRANSITIONS[order.status]:
+        raise ConstraintViolationException(
+            "It is not possible to change " + f"{order.status} to {status}"
+        )
+    time_now = datetime.now(UTC)
+    return orders.update(
+        id=order.id,
+        status=status,
+        updated_at=time_now,
+        status_history=[
+            *order.status_history,
+            OrderStatusChanges(status=status, changed_at=time_now),
+        ],
+    )
 
 
 def cancel_order(order_id: ULID) -> Order:
-    order = get_order_by_id(order_id)
-
-    if order.status == OrderStatus.out_for_delivery:
-        raise ConstraintViolationException(
-            "You can't cancel an order that's out for delivery"
-        )
-
-    return orders.update(id=order_id, status=OrderStatus.cancelled)
+    return set_order_status(order_id, OrderStatus.cancelled)
