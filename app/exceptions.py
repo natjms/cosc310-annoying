@@ -1,7 +1,6 @@
 class AppBaseException(Exception):
     def __init__(self, message):
-        super().__init__(self, message)
-
+        super().__init__(message)
         # NOTE: if the message property is not explicitly declared here, the
         # Python interpreter may complain that the exception does not have
         # such a property
