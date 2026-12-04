@@ -4,7 +4,7 @@ from ulid import ULID
 from app.exceptions import MissingValueException
 
 
-def test_cannot_get_nonexistant_restaurant(client):
+def test_cannot_get_nonexistent_restaurant(client):
     response = client.get(f"/api/restaurants/{ULID()}")
     assert response.status_code == 404
 
