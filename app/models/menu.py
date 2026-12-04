@@ -1,6 +1,9 @@
-from pydantic import BaseModel
+from typing import Annotated
+
+from pydantic import AfterValidator, BaseModel
 from ulid import ULID
 
+from app import validators as v
 
 class Menu(BaseModel):
     id: ULID
@@ -11,9 +14,9 @@ class Menu(BaseModel):
 
 class PostMenuRequest(BaseModel):
     restaurant_id: ULID
-    name: str
+    name: Annotated[str, AfterValidator(v.nonempty_string)]
 
 
 class PatchMenuRequest(BaseModel):
-    name: str | None = None
+    name: Annotated[str | None, AfterValidator(v.nonempty_string)]
     is_active: bool | None = None
