@@ -17,10 +17,12 @@ from app.repositories.repo import Id
 from app.repositories.restaurant import restaurants
 
 PENDING_STATUSES: Final = frozenset((
-    OrderStatus.pending,
+    OrderStatus.placed,
+    OrderStatus.confirmed,
+    OrderStatus.preparing
 ))
 DELIVERING_STATUSES: Final = frozenset((
-    OrderStatus.awaiting_deliverer,
+    OrderStatus.ready,
     OrderStatus.out_for_delivery,
 ))
 DONE_STATUSES: Final = frozenset((
