@@ -127,10 +127,12 @@ def customer():
 @pytest.fixture
 def full_restaurant():
     yield Helpers.mock_full_restaurant()
-    Helpers.wipe_repos("user", "session", "role", "restaurant", "menu")
+    Helpers.wipe_repos("user", "session", "role", "restaurant", "menu", "menu_item")
 
 
 @pytest.fixture
 def full_checkout():
     yield Helpers.mock_full_checkout()
-    Helpers.wipe_repos("user", "session", "role", "restaurant", "menu", "order", "cart")
+    Helpers.wipe_repos(
+        "user", "session", "role", "restaurant", "menu", "menu_item", "order", "cart"
+    )
