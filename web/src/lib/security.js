@@ -3,7 +3,7 @@ export function roles() {
 }
 
 export function user() {
-    user = JSON.parse(localStorage.getItem("user") || "{}");
+    return JSON.parse(localStorage.getItem("user") || "{}");
 }
 
 export function userIs(role) {

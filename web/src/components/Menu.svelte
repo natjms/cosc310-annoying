@@ -2,8 +2,10 @@
     import { onMount, createEventDispatcher } from "svelte";
     import { user, userIs, userCanManage } from "@/lib/security";
     import { apiCall } from "@/lib/api";
-    const { menu, includeInactive } = $props();
+    import MiniForm from "@/components/MiniForm.svelte";
+    const { menuId, includeInactive } = $props();
 
+    let menu = $state(null);
     let restaurant = $state(null);
     let menuItems = $state([]);
     let loading = $state(true);
@@ -14,20 +16,18 @@
     );
 
     onMount(() => {
-        loadRestaurant()
-            .then(() => loadMenuItems())
-            .then(() => loading = false);
+        loadData();
     });
 
-    async function loadMenuItems() {
-        menuItems = await apiCall(`/menu-items/?menu=${menu.id}&include_inactive=${Boolean(includeInactive)}`)
-            .catch(e => {
-                error = e.detail;
-            });
-    }
-
-    async function loadRestaurant() {
-        restaurant = await apiCall(`/restaurants/${menu.restaurant_id}`);
+    async function loadData() {
+        try {
+            menu = await apiCall(`/menus/${menuId}`)
+            restaurant = await apiCall(`/restaurants/${menu.restaurant_id}`);
+            menuItems = await apiCall(`/menu-items/?menu=${menu.id}&include_inactive=${Boolean(includeInactive)}`)
+            loading = false;
+        } catch (e) {
+            error = e.detail;
+        }
     }
 
     async function addToCart(menuItemId) {
@@ -61,17 +61,51 @@
         }
     }
 
-    async function deactivateMenuItem(menuItemId) {
-        await apiCall(`/menu-items/${menuItemId}`, "DELETE")
-            .catch(e => {
-                error = e.detail;
+    async function toggleMenuItemActive(menuItemId, current) {
+        await apiCall(`/menu-items/${menuItemId}`, "PATCH", {
+                is_active: !current
             });
-        loadMenuItems();
+        loadData();
+    }
+
+    function updateMenuItemFactory(menuItemId) {
+        return async function(data) {
+            await apiCall(`/menu-items/${menuItemId}`, "PATCH", {
+                name: data.name,
+                price: Number(data.price)
+            });
+            loadData();
+        }
+    }
+
+    function updateMenuFactory(menuId) {
+        return async function(data) {
+            await apiCall(`/menus/${menuId}`, "PATCH", {
+                name: data.name,
+            });
+            loadData();
+        }
     }
 
 </script>
 
 <div>
+    {#if !loading}
+        <p> <strong>{menu.name}</strong> </p>
+
+        <MiniForm
+            name="update menu"
+            callback={updateMenuFactory(menuId)}
+            inputs={[
+                {
+                    name: "name",
+                    placeholder: "name",
+                    required: true,
+                    type: "text",
+                }
+            ]}/>
+    {/if}
+
     <ul>
         {#each menuItems as item}
             <li>
@@ -88,22 +122,34 @@
                             + Add
                         </button>
                     {/if}
+                    {#if userOwnsRestaurant}
+                        <button
+                            id="btn-deactivate-{item.id}"
+                            on:click|stopPropagation={() =>
+                                toggleMenuItemActive(item.id, item.is_active)}
+                        >
+                            { item.is_active ? "deactivate" : "activate" }
+                        </button>
+                    {/if}
                 </div>
-                {#if userCanManage()}
-                    <button
-                        id="btn-update-{item.id}"
-                        on:click|stopPropagation={() =>
-                            updateMenuItem(item.id)}
-                    >
-                        update
-                    </button>
-                    <button
-                        id="btn-deactivate-{item.id}"
-                        on:click|stopPropagation={() =>
-                            deactivateMenuItem(item.id)}
-                    >
-                        { item.is_active ? "deactivate" : "activate" }
-                    </button>
+                {#if userOwnsRestaurant} 
+                    <MiniForm
+                        name="update menu item"
+                        callback={updateMenuItemFactory(item.id)}
+                        inputs={[
+                            {
+                                name: "name",
+                                placeholder: "name",
+                                type: "text",
+                                required: true,
+                            },
+                            {
+                                name: "price",
+                                placeholder: "price",
+                                type: "number",
+                                required: true,
+                            },
+                        ]} />
                 {/if}
             </li>
         {/each}

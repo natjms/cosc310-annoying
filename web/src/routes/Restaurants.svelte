@@ -115,7 +115,7 @@
                         <p>no menu available.</p>
                     {:else}
                         {#each menusCache[restaurant.id] as menu}
-                            <Menu menu={menu} includeInactive={true} />
+                            <Menu menuId={menu.id} />
                         {/each}
                     {/if}
                 </div>

@@ -26,11 +26,21 @@ export async function apiCall(endpoint, method = "GET", body = null) {
     localStorage.removeItem("token");
     localStorage.removeItem("user");
     localStorage.removeItem("roles");
-    throw new Error((await response.json()).detail);
+    alert("Your session has expired. Try logging out and logging back in");
   }
 
   if (!response.ok) {
-    let error = new Error((await response.json()).detail);
+    const body = await response.json();
+    let message = "";
+    if (response.status === 422) {
+      for (let field_error of body.detail) {
+          message += `${field_error.msg} `;
+      }
+    } else {
+      message = body.detail;
+    }
+
+    let error = new Error(message);
     error.status = response.status;
     throw error;
   }
