@@ -1,4 +1,5 @@
 from .cart import Cart, CartItem
+from .delivery import Driver
 from .menu import Menu, PatchMenuRequest, PostMenuRequest
 from .menu_item import MenuItem
 from .order import Order, OrderItem

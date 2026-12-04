@@ -5,6 +5,7 @@ from ulid import ULID
 from app.exceptions import ConstraintViolationException, MissingValueException
 from app.services import cart as cart_service
 from app.services import menu_item as menu_item_service
+from tests.conftest import Helpers
 
 
 @pytest.fixture
@@ -65,7 +66,9 @@ def test_get_order_as_restaurant_owner(client, full_checkout):
     assert response.json()["id"] == str(full_checkout["orders"][0].id)
 
 
-def test_get_order_as_different_restaurant_owner(client, full_checkout, full_restaurant2):
+def test_get_order_as_different_restaurant_owner(
+    client, full_checkout, full_restaurant2
+):
     response = client.get(
         f"/api/orders/{full_checkout['orders'][0].id}",
         headers={"X-Token": full_restaurant2["session"].token},
@@ -85,14 +88,22 @@ def test_cancel_own_order(client, full_checkout):
 
 
 def test_update_order_status(client, full_checkout):
-    response = client.patch(
-        f"/api/orders/{full_checkout['orders'][0].id}/status",
-        headers={"X-Token": full_checkout["full_restaurant"]["session"].token},
-        json={"status": "out_for_delivery"},
-    )
-
-    assert response.status_code == status.HTTP_200_OK
-    assert response.json()["status"] == "out_for_delivery"
+    order_id = full_checkout["orders"][0].id
+    headers = {"X-Token": full_checkout["full_restaurant"]["session"].token}
+    for target_status in (
+        "confirmed",
+        "preparing",
+        "ready",
+        "out_for_delivery",
+        "delivered",
+    ):
+        response = client.patch(
+            f"/api/orders/{order_id}/status",
+            headers=headers,
+            json={"status": target_status},
+        )
+        assert response.status_code == status.HTTP_200_OK
+        assert response.json()["status"] == target_status
 
 
 def test_changing_menu_item_price_doesnt_affect_order(client, full_checkout):
@@ -108,3 +119,63 @@ def test_changing_menu_item_price_doesnt_affect_order(client, full_checkout):
     )
 
     assert not response.json()["total_price"] >= updated_price
+
+
+def test_cannot_cancel_once_state_is_preparing(client, full_checkout):
+    order_id = full_checkout["orders"][0].id
+    headers = {"X-Token": full_checkout["full_restaurant"]["session"].token}
+    for target_status in ("confirmed", "preparing"):
+        response = client.patch(
+            f"/api/orders/{order_id}/status",
+            headers=headers,
+            json={"status": target_status},
+        )
+        assert response.status_code == status.HTTP_200_OK
+
+    response = client.post(
+        f"/api/orders/{order_id}/cancel",
+        headers={"X-Token": full_checkout["customer"]["session"].token},
+    )
+    assert response.status_code == status.HTTP_400_BAD_REQUEST
+
+
+def test_can_cancel_before_state_is_preparing(client, full_checkout):
+    order_id = full_checkout["orders"][0].id
+    headers = {"X-Token": full_checkout["full_restaurant"]["session"].token}
+    response = client.patch(
+        f"/api/orders/{order_id}/status",
+        headers=headers,
+        json={"status": "confirmed"},
+    )
+    assert response.status_code == status.HTTP_200_OK
+
+    response = client.post(
+        f"/api/orders/{order_id}/cancel",
+        headers={"X-Token": full_checkout["customer"]["session"].token},
+    )
+
+    assert response.status_code == status.HTTP_200_OK
+    assert response.json()["status"] == "cancelled"
+
+
+def test_cannot_skip_states(client, full_checkout):
+    order_id = full_checkout["orders"][0].id
+    headers = {"X-Token": full_checkout["full_restaurant"]["session"].token}
+    response = client.patch(
+        f"/api/orders/{order_id}/status",
+        headers=headers,
+        json={"status": "delivered"},
+    )
+    assert response.status_code == status.HTTP_400_BAD_REQUEST
+
+
+def test_other_customer_cannot_change_order(client, full_checkout):
+    other_customer = Helpers.mock_user_and_session("customer")
+    order_id = full_checkout["orders"][0].id
+    headers = {"X-Token": other_customer["session"].token}
+    response = client.patch(
+        f"/api/orders/{order_id}/status",
+        headers=headers,
+        json={"status": "confirmed"},
+    )
+    assert response.status_code == status.HTTP_403_FORBIDDEN
