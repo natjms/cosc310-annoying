@@ -84,7 +84,9 @@ def run_regen():
 
     for rest_name, menus in mock_data.items():
         # create restaurants
-        restaurant = restaurant_service.create_restaurant(owner_user.id, rest_name, "#20-301 Hwy 33 W")
+        restaurant = restaurant_service.create_restaurant(
+            owner_user.id, rest_name, "#20-301 Hwy 33 W"
+        )
         print(f"[+] created restaurant: {rest_name}")
 
         for menu_name, items in menus.items():

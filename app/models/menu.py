@@ -5,6 +5,7 @@ from ulid import ULID
 
 from app import validators as v
 
+
 class Menu(BaseModel):
     id: ULID
     restaurant_id: ULID

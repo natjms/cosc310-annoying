@@ -36,5 +36,11 @@ Entry 1
 - Validation: N/A
 - PR or Commit: N/A
 
-Note: The team members have not used AI for things that directly impact the project yet, alternatively, its use has been limited to asking for explanation of a programming concept or tool-chain related help.
-The above is true for the members Sarthak Sharma, Lua MacDougall, Nat Scott, Christopher Godwin.
+Entry 2
+- Student(s): Lua MacDougall
+- Artifact: Test data in `AllDressed` class/fixture in `tests/conftest.py`
+- Provenance label: AI-GENERATED
+- Purpose: To create meaningful example data for tests
+- Influence: The AI generated data is used in tests relying on the fixture
+- Validation: Yes, the data is used to test the components which in turn validate the data
+- PR or Commit: 1594b2676850bd2b8ee2f8f86f08d017fddbfefa
