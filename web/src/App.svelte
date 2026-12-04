@@ -1,9 +1,11 @@
 <script>
-    import Cart from "./routes/Cart.svelte";
-    import Orders from "./routes/Orders.svelte";
-    import Restaurants from "./routes/Restaurants.svelte";
-    import Login from "./routes/Login.svelte";
-    import Admin from "./routes/Admin.svelte";
+    import Cart from "@/routes/Cart.svelte";
+    import Orders from "@/routes/Orders.svelte";
+    import Restaurants from "@/routes/Restaurants.svelte";
+    import Login from "@/routes/Login.svelte";
+    import Admin from "@/routes/Admin.svelte";
+    import { apiCall } from "@/lib/api.js";
+    import { userIs } from "@/lib/security.js";
 
     let currentPage = localStorage.getItem("token") ? "restaurants" : "login";
     let activeRestaurantId = null;
@@ -13,27 +15,39 @@
         currentPage = page;
     }
 
-    function logout() {
-        localStorage.removeItem("token");
-        navigate("login");
+    async function logout() {
+        try {
+            await apiCall("/auth/logout", "POST");
+        } finally {
+            localStorage.removeItem("token");
+            localStorage.removeItem("user");
+            localStorage.removeItem("roles");
+            navigate("login");
+        }
     }
 </script>
 
 <!-- html here -->
-<nav>
-    {#if currentPage !== "login"}
+{#if currentPage !== "login"}
+    <nav class='nav-bar'>
         <button on:click={() => navigate("restaurants")}>Restaurants</button>
-        <button on:click={() => navigate("orders")}>My Orders</button>
-        <button on:click={() => navigate("cart")}>My Cart</button>
-        <button on:click={() => navigate("admin")}>Admin</button>
+
+        {#if userIs("customer")}
+            <button on:click={() => navigate("orders")}>My Orders</button>
+            <button on:click={() => navigate("cart")}>My Cart</button>
+        {/if}
+
+        {#if userIs("restaurateur") || userIs("admin")}
+            <button on:click={() => navigate("admin")}>Admin</button>
+        {/if}
         <button style="color: #ff5555" on:click={logout}>Logout</button>
-    {/if}
-</nav>
+    </nav>
+{/if}
 
 <main>
     <h1 id="top-banner">annoying frontend</h1>
-    <p id="password-hint">psst! the password is AVeryStr0ngPassw0rd!</p>
-    <p id="separator">---------------------------------------------------</p>
+    <hr>
+
     {#if currentPage === "login"}
         <Login on:login={() => navigate("restaurants")} />
     {:else if currentPage === "restaurants"}
@@ -60,9 +74,5 @@
         text-align: center;
         font-weight: 100;
         padding-bottom: 2rem;
-    }
-    #password-hint {
-        text-align: center;
-        font-size: 0.8rem;
     }
 </style>

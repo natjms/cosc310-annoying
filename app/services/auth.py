@@ -20,7 +20,7 @@ def guard_authentication(x_token: str):
         )
 
     if not session_service.session_is_valid(session.token):
-        session_service.log_out(session.token)
+        session_service.destroy_session(session.token)
         raise HTTPException(
             status_code=401,
             detail="Your session has expired. Please try logging in again",

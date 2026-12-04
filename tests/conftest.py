@@ -20,9 +20,11 @@ from app.repositories.cart import carts as cart_repo  # noqa: E402
 from app.repositories.order import orders as order_repo  # noqa: E402
 from app.repositories.repo import Id  # noqa: E402
 from fastapi.testclient import TestClient
+
 from app.server import app
 from app.services import auth as auth_service  # noqa: E402
 from app.services import cart as cart_service  # noqa: E402
+from app.services import delivery as delivery_service  # noqa: E402
 from app.services import fulfillment as fulfillment_service  # noqa: E402
 from app.services import menu as menu_service  # noqa: E402
 from app.services import menu_item as menu_item_service  # noqa: E402
@@ -123,6 +125,7 @@ class Helpers:
 def helpers():
     return Helpers
 
+
 @pytest.fixture
 def client():
     return TestClient(app)
@@ -143,7 +146,7 @@ def customer():
 @pytest.fixture
 def full_restaurant():
     yield Helpers.mock_full_restaurant()
-    Helpers.wipe_repos("user", "session", "role", "restaurant", "menu")
+    Helpers.wipe_repos("user", "session", "role", "restaurant", "menu", "menu_item")
 
 
 @pytest.fixture

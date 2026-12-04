@@ -12,6 +12,7 @@ class User(BaseModel):
     email: str
     password_hash: bytes
     is_active: bool = True
+    delivery_address: str = ""
 
 
 class UserResponse(BaseModel):

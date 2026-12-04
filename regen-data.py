@@ -21,7 +21,7 @@ def run_regen():
         {
             "username": "admin",
             "email": "admin@test.com",
-            "roles": [RoleName.admin, RoleName.customer],
+            "roles": [RoleName.admin],
         },
         {
             "username": "customer",
@@ -31,7 +31,7 @@ def run_regen():
         {
             "username": "owner",
             "email": "owner@test.com",
-            "roles": [RoleName.restaurateur, RoleName.customer],
+            "roles": [RoleName.restaurateur],
         },
     ]
 
@@ -84,7 +84,7 @@ def run_regen():
 
     for rest_name, menus in mock_data.items():
         # create restaurants
-        restaurant = restaurant_service.create_restaurant(owner_user.id, rest_name)
+        restaurant = restaurant_service.create_restaurant(owner_user.id, rest_name, "#20-301 Hwy 33 W")
         print(f"[+] created restaurant: {rest_name}")
 
         for menu_name, items in menus.items():

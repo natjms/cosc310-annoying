@@ -1,20 +1,22 @@
 <script>
     import { onMount } from "svelte";
-    import { apiCall } from "../lib/api";
+    import { apiCall } from "@/lib/api";
+    import { roles } from "@/lib/security";
 
     let user = {};
-    let roles = [];
     let restaurants = [];
     let message = "";
 
     let expandedRestaurantId = null;
     let menusCache = {};
 
+    let newRestaurantName = "";
+    let newRestaurantAddress = "";
+
     onMount(() => {
         user = JSON.parse(localStorage.getItem("user") || "{}");
-        roles = JSON.parse(localStorage.getItem("roles") || "[]");
 
-        if (roles.includes("restaurateur")) {
+        if (roles().includes("restaurateur")) {
             loadRestaurants();
         }
     });
@@ -22,9 +24,9 @@
     async function loadRestaurants() {
         try {
             const allRestaurants = await apiCall("/restaurants/");
-            if (roles.includes("admin")) {
+            if (roles().includes("admin")) {
                 restaurants = allRestaurants;
-            } else if (roles.includes("restaurateur")) {
+            } else if (roles().includes("restaurateur")) {
                 restaurants = allRestaurants.filter(
                     (r) => r.owner_id === user.id,
                 );
@@ -38,11 +40,10 @@
     }
 
     async function createRestaurant() {
-        const name = prompt("restaurant name:");
-        if (!name) return;
         try {
             await apiCall("/restaurants/", "POST", {
-                name: name,
+                name: newRestaurantName,
+                address: newRestaurantAddress,
                 owner_id: user.id,
             });
             message = "restaurant created";
@@ -142,14 +143,14 @@
 <h2>admin panel</h2>
 <p>welcome, {user.username}.</p>
 
-{#if roles.includes("admin")}
+{#if roles().includes("admin")}
     <p>global admins can do anything</p>
-{:else if roles.includes("restaurateur")}
+{:else if roles().includes("restaurateur")}
     <p>restaurant manager can manage their own restaurants</p>
 {:else}<p>you are a customer. focus on the food instead?</p>
 {/if}
 
-{#if roles.includes("restaurateur") || roles.includes("admin")}
+{#if roles().includes("restaurateur") || roles().includes("admin")}
     <div class="management-section">
         <h3>your restaurants</h3>
         {#each restaurants as r}
@@ -165,7 +166,8 @@
         {/each}
 
         <h3>create new restaurant?</h3>
-        <input type="text" placeholder="restaurant name" />
+        <input type="text" bind:value={newRestaurantName} placeholder="name" />
+        <input type="text" bind:value={newRestaurantAddress} placeholder="address" />
         <button class="primary" on:click={createRestaurant}>
             create restaurant
         </button>

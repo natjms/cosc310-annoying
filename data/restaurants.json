@@ -1,5 +1,5 @@
-{"id":"01M8DHM0FXKEYPVVWMHR2TZ658","owner_id":"01M8DHM0FMHHQY8Z6P02M7BTXY","name":"Spaghetti Farm","description":"","address":{"name":"","street":"","unit":"","city":"","province":"","zip_code":""},"phone_number":"","is_active":true,"cuisine_ids":[]}
-{"id":"01M8DHM0G3F0Y2JA428YA6NQ9E","owner_id":"01M8DHM0FMHHQY8Z6P02M7BTXY","name":"Pizza Shack","description":"","address":{"name":"","street":"","unit":"","city":"","province":"","zip_code":""},"phone_number":"","is_active":true,"cuisine_ids":[]}
-{"id":"01M8DHM0G7RG6VT54PRM5AAXN0","owner_id":"01M8DHM0FMHHQY8Z6P02M7BTXY","name":"Burger Queen","description":"","address":{"name":"","street":"","unit":"","city":"","province":"","zip_code":""},"phone_number":"","is_active":true,"cuisine_ids":[]}
-{"id":"01M8DHM0GBJQ9JNJRY6FT86838","owner_id":"01M8DHM0FMHHQY8Z6P02M7BTXY","name":"Taco Shell","description":"","address":{"name":"","street":"","unit":"","city":"","province":"","zip_code":""},"phone_number":"","is_active":true,"cuisine_ids":[]}
-{"id":"01M8DHM0GF659MC8XBT09E4C0D","owner_id":"01M8DHM0FMHHQY8Z6P02M7BTXY","name":"Western Sushi","description":"","address":{"name":"","street":"","unit":"","city":"","province":"","zip_code":""},"phone_number":"","is_active":true,"cuisine_ids":[]}
+{"id":"01M8ZAJYS02BDEYC4880Q2EQB4","owner_id":"01M8ZAJYRWBZ87B86Q8B7HMMQH","name":"Spaghetti Farm","address":"#20-301 Hwy 33 W","is_active":true}
+{"id":"01M8ZAJYSFMX4AYJV4RY5GZ5NF","owner_id":"01M8ZAJYRWBZ87B86Q8B7HMMQH","name":"Pizza Shack","address":"#20-301 Hwy 33 W","is_active":true}
+{"id":"01M8ZAJYSR81Q084867082N8FF","owner_id":"01M8ZAJYRWBZ87B86Q8B7HMMQH","name":"Burger Queen","address":"#20-301 Hwy 33 W","is_active":true}
+{"id":"01M8ZAJYT075JAZGM4GVE328K1","owner_id":"01M8ZAJYRWBZ87B86Q8B7HMMQH","name":"Taco Shell","address":"#20-301 Hwy 33 W","is_active":true}
+{"id":"01M8ZAJYT8HSCFGEFJENMBPWJ2","owner_id":"01M8ZAJYRWBZ87B86Q8B7HMMQH","name":"Western Sushi","address":"#20-301 Hwy 33 W","is_active":true}

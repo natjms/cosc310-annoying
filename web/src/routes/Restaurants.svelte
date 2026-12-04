@@ -1,6 +1,8 @@
 <script>
     import { onMount, createEventDispatcher } from "svelte";
-    import { apiCall } from "../lib/api";
+    import { apiCall } from "@/lib/api";
+    import { userIs } from "@/lib/security";
+    import Menu from "@/components/Menu.svelte";
 
     const dispatch = createEventDispatcher();
     let restaurants = [];
@@ -9,7 +11,6 @@
     let expandedRestaurantId = null;
     let loadingMenu = false;
     let menusCache = {};
-    let itemsCache = {};
 
     $: loadRestaurants(searchQuery);
 
@@ -44,10 +45,7 @@
                 );
 
                 if (menus && menus.length > 0) {
-                    const menu = menus[0];
-                    menusCache[restaurantId] = menu;
-                    const items = await apiCall(`/menu-items/?menu=${menu.id}`);
-                    itemsCache[restaurantId] = items;
+                    menusCache[restaurantId] = menus;
                 } else {
                     menusCache[restaurantId] = null;
                 }
@@ -61,9 +59,19 @@
 
     async function addToCart(restaurantId, menuItemId) {
         try {
+            // Activate this restaurant's cart,
             await apiCall(
-                `/carts/${restaurantId}?menu_item_id=${menuItemId}&quantity=1`,
-                "PATCH",
+                `/carts/activate?restaurant_id=${restaurantId}`,
+                "POST"
+            );
+
+            await apiCall(
+                "/carts/add",
+                "POST",
+                {
+                    "menu_item_id": menuItemId,
+                    "quantity": 1,
+                }
             );
 
             const btn = document.getElementById(`btn-${menuItemId}`);
@@ -72,7 +80,7 @@
                 setTimeout(() => (btn.innerText = "+ Add"), 1000);
             }
         } catch (e) {
-            alert(":C adding to cart failed" + e.message);
+            alert(":c adding to cart failed: " + e.message);
         }
     }
 </script>
@@ -105,32 +113,10 @@
                         <p>loading....</p>
                     {:else if !menusCache[restaurant.id]}
                         <p>no menu available.</p>
-                    {:else if itemsCache[restaurant.id] && itemsCache[restaurant.id].length > 0}
-                        {#each itemsCache[restaurant.id] as item}
-                            <div class="menu-item-row">
-                                <span>
-                                    {item.name} - ${item.price.toFixed(2)}
-                                </span>
-                                <button
-                                    id="btn-{item.id}"
-                                    class="btn-add"
-                                    on:click|stopPropagation={() =>
-                                        addToCart(restaurant.id, item.id)}
-                                >
-                                    + Add
-                                </button>
-                            </div>
-                        {/each}
-                        <button
-                            class="primary"
-                            style="width:100%; margin-top:1rem;"
-                            on:click|stopPropagation={() =>
-                                dispatch("select", restaurant.id)}
-                        >
-                            go to cart/checkout
-                        </button>
                     {:else}
-                        <p>no items added to the menu yet...</p>
+                        {#each menusCache[restaurant.id] as menu}
+                            <Menu menuId={menu.id} />
+                        {/each}
                     {/if}
                 </div>
             {/if}

@@ -24,16 +24,28 @@ export async function apiCall(endpoint, method = "GET", body = null) {
 
   if (response.status == 401) {
     localStorage.removeItem("token");
-    window.location.href = "/";
-    throw new Error("you are not authorized");
+    localStorage.removeItem("user");
+    localStorage.removeItem("roles");
+    alert("Your session has expired. Try logging out and logging back in");
   }
 
   if (!response.ok) {
-    const errorBody = await response.text();
-    throw new Error(errorBody || "sorry something went wrong");
+    const body = await response.json();
+    let message = "";
+    if (response.status === 422) {
+      for (let field_error of body.detail) {
+          message += `${field_error.msg} `;
+      }
+    } else {
+      message = body.detail;
+    }
+
+    let error = new Error(message);
+    error.status = response.status;
+    throw error;
   }
 
-  if (response.status == 201) {
+  if (response.status == 204) {
     return null;
   }
 
