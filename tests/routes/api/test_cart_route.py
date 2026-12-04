@@ -1,12 +1,8 @@
 import pytest
 from fastapi import status
-from fastapi.testclient import TestClient
 from ulid import ULID
 
-from app import app
 from app.exceptions import ConstraintViolationException, MissingValueException
-
-client = TestClient(app)
 
 
 @pytest.fixture
@@ -27,7 +23,7 @@ def test_data(helpers):
     helpers.wipe_repos("user", "role", "session", "restaurant", "menu", "cart", "order")
 
 
-def test_get_active_cart_with_no_active_cart(test_data):
+def test_get_active_cart_with_no_active_cart(client, test_data):
     response = client.get(
         "/api/carts",
         headers={"X-Token": test_data["session"].token},
@@ -36,7 +32,7 @@ def test_get_active_cart_with_no_active_cart(test_data):
     assert response.status_code == status.HTTP_404_NOT_FOUND
 
 
-def test_activate_and_get_cart(test_data):
+def test_activate_and_get_cart(client, test_data):
     response = client.post(
         f"/api/carts/activate?restaurant_id={test_data['restaurant1'].id}",
         headers={"X-Token": test_data["session"].token},
@@ -53,7 +49,7 @@ def test_activate_and_get_cart(test_data):
     assert response.json()["restaurant_id"] == test_data["restaurant1"].id
 
 
-def test_cannot_activate_restaurant_that_doesnt_exist(test_data):
+def test_cannot_activate_restaurant_that_doesnt_exist(client, test_data):
     response = client.post(
         f"/api/carts/activate?restaurant_id={ULID()}",
         headers={"X-Token": test_data["session"].token},
@@ -62,7 +58,7 @@ def test_cannot_activate_restaurant_that_doesnt_exist(test_data):
     assert response.status_code == status.HTTP_404_NOT_FOUND
 
 
-def test_add_item_to_cart(test_data):
+def test_add_item_to_cart(client, test_data):
     response = client.post(
         f"/api/carts/activate?restaurant_id={test_data['restaurant1'].id}",
         headers={"X-Token": test_data["session"].token},
@@ -100,7 +96,7 @@ def test_add_item_to_cart(test_data):
     assert cart_items[str(test_data["menu_items1"][1].id)]["quantity"] == 3
 
 
-def test_remove_cart_item(test_data):
+def test_remove_cart_item(client, test_data):
     menu_item_id = test_data["menu_items1"][0].id
     client.post(
         f"/api/carts/activate?restaurant_id={test_data['restaurant1'].id}",
@@ -130,7 +126,7 @@ def test_remove_cart_item(test_data):
     assert len(cart_items) == 0
 
 
-def test_remove_item_not_in_cart(test_data):
+def test_remove_item_not_in_cart(client, test_data):
     client.post(
         f"/api/carts/activate?restaurant_id={test_data['restaurant1'].id}",
         headers={"X-Token": test_data["session"].token},
@@ -144,7 +140,7 @@ def test_remove_item_not_in_cart(test_data):
     assert delete_response.status_code == status.HTTP_404_NOT_FOUND
 
 
-def test_update_item_quantity(test_data):
+def test_update_item_quantity(client, test_data):
     menu_item_id = test_data["menu_items1"][0].id
 
     client.post(
@@ -173,7 +169,7 @@ def test_update_item_quantity(test_data):
     assert str(menu_item_id) in get_request.json()["items"]
 
 
-def test_add_negative_item_quantity_fails(test_data):
+def test_add_negative_item_quantity_fails(client, test_data):
     client.post(
         f"/api/carts/activate?restaurant_id={test_data['restaurant1'].id}",
         headers={"X-Token": test_data["session"].token},
@@ -188,7 +184,7 @@ def test_add_negative_item_quantity_fails(test_data):
     assert add_response.status_code == status.HTTP_422_UNPROCESSABLE_CONTENT
 
 
-def test_update_negative_item_quantity_fails(test_data):
+def test_update_negative_item_quantity_fails(client, test_data):
     menu_item_id = test_data["menu_items1"][0].id
     client.post(
         f"/api/carts/activate?restaurant_id={test_data['restaurant1'].id}",

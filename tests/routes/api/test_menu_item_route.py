@@ -1,13 +1,8 @@
 import pytest
-from fastapi.testclient import TestClient
 from ulid import ULID
 
-from app import app
 
-client = TestClient(app)
-
-
-def test_create_and_retrieve_single_menu_item(full_restaurant):
+def test_create_and_retrieve_single_menu_item(client, full_restaurant):
     response = client.post(
         f"/api/menu-items/?menu={full_restaurant['menu'].id}",
         headers={
@@ -27,7 +22,7 @@ def test_create_and_retrieve_single_menu_item(full_restaurant):
     assert response.json()["name"] == "Test Item"
 
 
-def test_create_with_missing_data(full_restaurant):
+def test_create_with_missing_data(client, full_restaurant):
     response = client.post(
         f"/api/menu-items/?menu={full_restaurant['menu'].id}",
         headers={
@@ -42,18 +37,18 @@ def test_create_with_missing_data(full_restaurant):
     assert response.status_code == 422
 
 
-def test_retrieve_all_missing_menu_returns_404(full_restaurant):
+def test_retrieve_all_missing_menu_returns_404(client, full_restaurant):
 
     response = client.get(f"/api/menu-items/{ULID()}")
     assert response.status_code == 404
 
 
-def test_retrieve_single_missing_menu_returns_404(full_restaurant):
+def test_retrieve_single_missing_menu_returns_404(client, full_restaurant):
     response = client.get(f"/api/menu-items/?menu={ULID()}")
     assert response.status_code == 404
 
 
-def test_update_menu_item(full_restaurant):
+def test_update_menu_item(client, full_restaurant):
     update_response = client.patch(
         f"/api/menu-items/{full_restaurant['menu_items'][0].id}?menu={full_restaurant['menu'].id}",
         headers={
@@ -74,7 +69,7 @@ def test_update_menu_item(full_restaurant):
     assert response.json()["name"] == "New title"
 
 
-def test_update_menu_item_with_invalid_price(full_restaurant):
+def test_update_menu_item_with_invalid_price(client, full_restaurant):
     update_response = client.patch(
         f"/api/menu-items/{full_restaurant['menu_items'][0].id}?menu={full_restaurant['menu'].id}",
         headers={
@@ -89,7 +84,7 @@ def test_update_menu_item_with_invalid_price(full_restaurant):
     assert update_response.status_code == 422
 
 
-def test_update_menu_item_with_empty_string_is_idempotent(full_restaurant):
+def test_update_menu_item_with_empty_string_is_idempotent(client, full_restaurant):
 
     update_response = client.patch(
         f"/api/menu-items/{full_restaurant['menu_items'][0].id}?menu={full_restaurant['menu'].id}",
