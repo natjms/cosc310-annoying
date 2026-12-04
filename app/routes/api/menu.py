@@ -1,6 +1,7 @@
 from typing import Annotated
 
 from fastapi import APIRouter, Header, HTTPException, Response, status
+from ulid import ULID
 from pydantic import BaseModel
 
 import app.services.menu as service
@@ -33,7 +34,7 @@ router = APIRouter(prefix="/menus")
     "/",
     summary="Returns the menus for the given restaurant",
 )
-def get_all_menus_by_restaurant_id(restaurant: str) -> list[Menu]:
+def get_all_menus_by_restaurant_id(restaurant: ULID) -> list[Menu]:
     """
     Retrieve all menus from a given restaurant.
 
@@ -79,28 +80,28 @@ def post_menu(
 
 
 @router.get("/{menu_id}", summary="get a menu by id")
-def get_menu_by_id(menu_id: str) -> Menu:
+def get_menu_by_id(menu_id: ULID) -> Menu:
     try:
         return service.get_menu_by_id(menu_id)
-    except MissingValueError:
+    except MissingValueException:
         raise HTTPException(status_code=404, detail="menu not found")
 
 
 @router.patch("/{menu_id}", summary="update a menu by id")
 def patch_menu(
-    menu_id: str, request: PatchMenuRequest, x_token: Annotated[str, Header()]
+    menu_id: ULID, request: PatchMenuRequest, x_token: Annotated[str, Header()]
 ) -> Menu:
     (user, *_) = guard_authorization(x_token, {"restaurateur"})
-    guard_restaurant_ownership(request.restaurant_id, user.id)
     try:
-        guard_restaurant_ownership(request.restaurant_id, user.id)
+        menu = service.get_menu_by_id(menu_id)
+        guard_restaurant_ownership(menu.restaurant_id, user.id)
         return service.update_menu(menu_id, request.model_dump(exclude_unset=True))
     except MissingValueError:
         raise HTTPException(status_code=404, detail="menu not found")
 
 
 @router.delete("/{menu_id}", summary="delete a menu by id")
-def delete_menu(menu_id: str, x_token: Annotated[str, Header()]) -> None:
+def delete_menu(menu_id: ULID, x_token: Annotated[str, Header()]) -> None:
     (user, *_) = guard_authorization(x_token, {"restaurateur"})
     guard_restaurant_ownership(request.restaurant_id, user.id)
 
