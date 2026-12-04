@@ -11,6 +11,7 @@ class ErrorResponse(BaseModel):
     """
     A basic Pydantic model corresponding to an error response with a message
     """
+
     message: str
 
 

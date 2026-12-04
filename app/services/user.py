@@ -101,7 +101,6 @@ def update_user(user_id: ULID, change_set: dict) -> User:
     user = find_user_by_id(user_id)
     change_set = {k: v for k, v in change_set.items() if v is not None}
 
-
     if "username" in change_set and user.username == change_set["username"]:
         del change_set["username"]
 

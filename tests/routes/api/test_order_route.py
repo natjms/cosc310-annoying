@@ -66,7 +66,9 @@ def test_get_order_as_restaurant_owner(client, full_checkout):
     assert response.json()["id"] == str(full_checkout["orders"][0].id)
 
 
-def test_get_order_as_different_restaurant_owner(client, full_checkout, full_restaurant2):
+def test_get_order_as_different_restaurant_owner(
+    client, full_checkout, full_restaurant2
+):
     response = client.get(
         f"/api/orders/{full_checkout['orders'][0].id}",
         headers={"X-Token": full_restaurant2["session"].token},

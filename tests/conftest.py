@@ -7,6 +7,7 @@ from dotenv import find_dotenv, load_dotenv
 load_dotenv("tests/.env.test")
 
 from fastapi.testclient import TestClient
+
 from app.server import app
 from app.services import auth as auth_service  # noqa: E402
 from app.services import cart as cart_service  # noqa: E402
@@ -106,6 +107,7 @@ class Helpers:
 @pytest.fixture
 def helpers():
     return Helpers
+
 
 @pytest.fixture
 def client():
