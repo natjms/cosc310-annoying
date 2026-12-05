@@ -1,6 +1,7 @@
 <script>
     import { createEventDispatcher } from "svelte";
-    import { apiCall } from "../lib/api";
+    import { apiCall } from "@/lib/api";
+    import MiniForm from "@/components/MiniForm.svelte";
 
     const dispatch = createEventDispatcher();
     let username = "";
@@ -10,18 +11,6 @@
 
     async function handleSubmit() {
         try {
-            if (isRegistering) {
-                let role = isRestaurateur ? "restaurateur" : "customer";
-
-                await apiCall(`/users/?role=${role}`, "POST", {
-                    username: username,
-                    email: `${username}@test.com`,
-                    password_plaintext: password,
-                });
-                alert("registered. logging you in");
-                isRegistering = false;
-                return handleSubmit();
-            }
 
             const res = await apiCall("/auth/login", "POST", {
                 username_or_email: username,
@@ -36,36 +25,82 @@
             alert("uh oh: " + e.message);
         }
     }
+
+    async function register(data) {
+        let role = data.isRestaurateur ? "restaurateur" : "customer";
+
+        await apiCall(`/users/?role=${role}`, "POST", {
+            username: data.username,
+            email: data.email,
+            password_plaintext: data.password_plaintext,
+            delivery_address: {
+                street: data.street,
+                city: data.city,
+                postal_code: data.postal_code,
+            },
+        });
+        alert("registered. you can now log in");
+    }
 </script>
 
 <div class="login-box">
-    <h2 id="login-header">{isRegistering ? "register" : "login"}</h2>
+    <h2 id="login-header">login</h2>
 
-    {#if !isRegistering}
-        <p id="password-hint">psst! the passwords for the representative users are all "password"</p>
-    {/if}
+    <p id="password-hint">psst! the passwords for the representative users are all "password"</p>
 
     <input type="text" bind:value={username} placeholder="username here" />
     <input type="password" bind:value={password} placeholder="password here" />
 
-    {#if isRegistering}
-        <input id="restaurateur-checkbox" type="checkbox" bind:checked={isRestaurateur} />
-        <label for="restaurateur-checkbox">I own restaurants</label>
-    {/if}
-
     <button on:click={handleSubmit}>
-        {isRegistering ? "register" : "login"}
+        login
     </button>
 
-    <p
-        class="help-text"
-        style="cursor:pointer;"
-        on:click={() => (isRegistering = !isRegistering)}
-    >
-        {isRegistering
-            ? "registered already? log in please."
-            : "no account? click here to make a new one."}
-    </p>
+    <MiniForm
+        name="no account? click here to register"
+        callback={register}
+        inputs={[
+            {
+                name: "username",
+                placeholder: "username",
+                type: "text",
+                required: true,
+            },
+            {
+                name: "email",
+                placeholder: "email",
+                type: "email",
+                required: true,
+            },
+            {
+                name: "password_plaintext",
+                placeholder: "password",
+                type: "password",
+                required: true,
+            },
+            {
+                name: "street",
+                placeholder: "street address",
+                type: "text",
+                required: true,
+            },
+            {
+                name: "city",
+                placeholder: "city",
+                type: "text",
+                required: true,
+            },
+            {
+                name: "postal_code",
+                placeholder: "postal code",
+                type: "text",
+                required: true,
+            },
+            {
+                name: "isRestaurateur",
+                label: "I own restaurants",
+                type: "checkbox",
+            }
+        ]} />
 </div>
 
 <style>
