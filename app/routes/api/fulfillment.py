@@ -6,12 +6,13 @@ from ulid import ULID
 from app.exceptions import ConstraintViolationException, MissingValueException
 from app.services import fulfillment as fulfillment_service
 from app.services.auth import guard_authorization
+from app.models import Order
 
 router = APIRouter(prefix="/fulfillment")
 
 
 @router.post("/checkout", summary="Check out the active cart")
-def checkout(x_token: Annotated[str, Header()], response: Response):
+def checkout(x_token: Annotated[str, Header()], response: Response) -> Order:
     """
     Create an order of the user's active cart
 
