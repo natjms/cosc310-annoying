@@ -34,25 +34,16 @@ def get_user_by_id(user_id: ULID, x_token: Annotated[str, Header()]) -> UserResp
     (user, _) = guard_authentication(x_token)
     if user.id != user_id:
         guard_authorization(x_token, {"admin"})
-
-    try:
-        return UserResponse(**find_user_by_id(user_id).model_dump())
-    except MissingValueException as e:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=e.message)
+    return UserResponse(**find_user_by_id(user_id).model_dump())
 
 
 @router.post("/", summary="Register a user")
 def create_user(
     payload: PostUserRequest, response: Response, role: RoleName | None = None
 ) -> UserResponse:
-    try:
-        new_user = register_user(**payload.model_dump(), role=role)
-        response.status_code = status.HTTP_201_CREATED
-        return UserResponse(**new_user.model_dump())
-    except ResourceConflictException as e:
-        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=e.message)
-    except AuthorizationException as e:
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=e.message)
+    new_user = register_user(**payload.model_dump(), role=role)
+    response.status_code = status.HTTP_201_CREATED
+    return UserResponse(**new_user.model_dump())
 
 
 @router.patch("/{user_id}", summary="Update a user")
@@ -65,15 +56,9 @@ def patch_user(
     (user, _) = guard_authentication(x_token)
     if user.id != user_id:
         guard_authorization(x_token, {"admin"})
-
-    try:
-        updated_user = update_user(user_id, change_set=payload.model_dump())
-        response.status_code = status.HTTP_200_OK
-        return UserResponse(**updated_user.model_dump())
-    except ResourceConflictException as e:
-        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=e.message)
-    except MissingValueException as e:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=e.message)
+    updated_user = update_user(user_id, change_set=payload.model_dump())
+    response.status_code = status.HTTP_200_OK
+    return UserResponse(**updated_user.model_dump())
 
 
 @router.delete(
@@ -86,9 +71,5 @@ def deactivate_user_request(
     (user, _) = guard_authentication(x_token)
     if user.id != user_id:
         guard_authorization(x_token, {"admin"})
-
-    try:
-        deactivate_user(user_id)
-        response.status_code = status.HTTP_204_NO_CONTENT
-    except MissingValueException as e:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=e.message)
+    deactivate_user(user_id)
+    response.status_code = status.HTTP_204_NO_CONTENT

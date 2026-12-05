@@ -36,11 +36,7 @@ def get_active_cart(x_token: Annotated[str, Header()]) -> Cart:
     `/api/carts/activate?restaurant_id={id}`
     """
     (user, *_) = guard_authorization(x_token, {"customer"})
-
-    try:
-        return service.get_active_cart(user.id)
-    except MissingValueException as e:
-        raise HTTPException(status_code=404, detail=str(e))
+    return service.get_active_cart(user.id)
 
 
 @router.delete(
@@ -54,13 +50,9 @@ def clear_active_cart(x_token: Annotated[str, Header()], response: Response):
     Returns 404 if the user does not currently have an active cart.
     """
     (user, *_) = guard_authorization(x_token, {"customer"})
-
-    try:
-        active_cart = service.get_active_cart(user.id)
-        service.clear_cart(user.id, active_cart.restaurant_id)
-        response.status_code = status.HTTP_204_NO_CONTENT
-    except MissingValueException as e:
-        raise HTTPException(status_code=404, detail=e.message)
+    active_cart = service.get_active_cart(user.id)
+    service.clear_cart(user.id, active_cart.restaurant_id)
+    response.status_code = status.HTTP_204_NO_CONTENT
 
 
 @router.post(
@@ -78,11 +70,7 @@ def activate_cart(restaurant_id: ULID, x_token: Annotated[str, Header()]) -> Car
     Returns the cart for the given restaurant, now the active cart
     """
     (user, *_) = guard_authorization(x_token, {"customer"})
-
-    try:
-        return service.activate_cart(user.id, maybe_ulid(restaurant_id))
-    except MissingValueException as e:
-        raise HTTPException(status_code=404, detail=e.message)
+    return service.activate_cart(user.id, maybe_ulid(restaurant_id))
 
 
 @router.post(
@@ -101,16 +89,9 @@ def add_item_to_cart(
     Returns 404 if the item does not exist.
     """
     (user, *_) = guard_authorization(x_token, {"customer"})
-
-    try:
-        cart = service.add_item_to_cart(user.id, payload.menu_item_id, payload.quantity)
-        response.status_code = status.HTTP_201_CREATED
-        return cart.items[payload.menu_item_id]
-
-    except MissingValueException as e:
-        raise HTTPException(status_code=404, detail=e.message)
-    except ConstraintViolationException as e:
-        raise HTTPException(status_code=400, detail=e.message)
+    cart = service.add_item_to_cart(user.id, payload.menu_item_id, payload.quantity)
+    response.status_code = status.HTTP_201_CREATED
+    return cart.items[payload.menu_item_id]
 
 
 @router.patch(
@@ -132,11 +113,7 @@ def update_cart_item(
     cart.
     """
     (user, *_) = guard_authorization(x_token, {"customer"})
-
-    try:
-        return service.update_cart_item(user.id, menu_item_id, payload.quantity)
-    except MissingValueException as e:
-        raise HTTPException(status_code=404, detail=e.message)
+    return service.update_cart_item(user.id, menu_item_id, payload.quantity)
 
 
 @router.delete(
@@ -157,10 +134,5 @@ def remove_cart_item(
     Returns 404 if the menu item is not in the cart.
     """
     (user, *_) = guard_authorization(x_token, {"customer"})
-
-    try:
-        service.remove_item_from_cart(user.id, menu_item_id)
-
-        response.status_code = status.HTTP_204_NO_CONTENT
-    except MissingValueException as e:
-        raise HTTPException(status_code=404, detail=e.message)
+    service.remove_item_from_cart(user.id, menu_item_id)
+    response.status_code = status.HTTP_204_NO_CONTENT
