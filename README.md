@@ -1,13 +1,18 @@
-# cosc310-annoying
+# cosc310-annoying - Final M3 Submission
 
 Food Delivery application with a Svelte front end and a FastAPI-based backend
 that uses .json for data persistence.
 
 ## Team Name
 
-Our team name is simply 'Annoying Team'.
+Our team name is 'Annoying Team'.
 
 ## Running the application with Docker
+
+NOTE: these instructions assume you are running them from the **project root**.
+Some of these files have also been provided in `docs/milestone3` as required for
+the submission, however you must run and (if required, build) the containers from
+the project root.
 
 This application is dockerized! Everything you need to run the front end and
 backend is defined in the `compose.yml`. Run:
@@ -19,10 +24,18 @@ docker compose up
 docker compose up --build
 ```
 
-With Docker, the backend accessible at <http://localhost:8000/> and The front
-end is accessible at <http://localhost:8001/>. Note that the ports may be
-configured differently in local development; with Docker, they will always be
-8000 & 8001 respectively.
+- Back end base URL: <http://localhost:8000/>
+- Back end Swagger docs: <http://localhost:8000/docs>
+- Front end: <http://localhost:8001>
+
+Note that the front end is accessible at a different port than you would have
+automatically assigned when running the application locally. With docker, it'll
+always be 8000 and 8001
+
+There are three users in the representative data. Here are their credentials:
+- username: "admin", password: "password" - The admin/platform owner. Can manage all restaurants
+- username: "owner", password: "password" - The restaurateur. Can manage their own restaurants and handle deliveries
+- username: "customer", password: "password" - The customer. Can add to their cart and place orders
 
 ## Required Python version
 
@@ -66,6 +79,11 @@ To make development easier, the backend prints what data directory was passed
 (through the env) to it on startup, and `.env.dev` can be created to set the
 location of an alternative data directory, similar to `example.env` above.
 
+By default, the backend will load `repo-root/.env` and the front end will load
+`repo-root/web/.env`. Make sure you have these files! In the docker containers,
+these dotenv files are actually a part of the built image so you don't have to
+worry about it.
+
 Note: The application provides a way in the form of a file called
 `regen-data.py`. This file generates initial representative data. Any
 contributors are expected to keep track of their changes, if any, to the
@@ -102,7 +120,7 @@ By default, the frontend will be available at <http://localhost:5173/>
 
 ## /docs path
 
-It is exposed by default. The path is `127.0.0.1:8000/docs`
+It is exposed by default. The path is <127.0.0.1:8000/docs>
 
 ## Representative data
 
@@ -112,7 +130,8 @@ to it must exist beforehand, and everything except the users will be appended
 so it is possible to end up with duplicate copies.
 
 ## Testing with Pytest
-run: `python -m pytest --doctest-modules` from the project root
+run: `python -m pytest --doctest-modules` from the project root with the virtual
+environment activated
 
 ## Repository structure
 

@@ -1,10 +1,10 @@
-{"id":"01M8ZAJYS3M6H1J7D6YJ8XMYPZ","restaurant_id":"01M8ZAJYS02BDEYC4880Q2EQB4","name":"Lunch Menu","is_active":true}
-{"id":"01M8ZAJYSATDKEHCZZ0FN9JKX9","restaurant_id":"01M8ZAJYS02BDEYC4880Q2EQB4","name":"Dinner Menu","is_active":true}
-{"id":"01M8ZAJYSGJN242TFNCE914EYZ","restaurant_id":"01M8ZAJYSFMX4AYJV4RY5GZ5NF","name":"Classic Pizzas","is_active":true}
-{"id":"01M8ZAJYSMTVHDV2XBKW02079R","restaurant_id":"01M8ZAJYSFMX4AYJV4RY5GZ5NF","name":"Sides","is_active":true}
-{"id":"01M8ZAJYSS4CM63KVDFBZ66TFC","restaurant_id":"01M8ZAJYSR81Q084867082N8FF","name":"Burgers","is_active":true}
-{"id":"01M8ZAJYSWTSZHFY7W38YCTZ47","restaurant_id":"01M8ZAJYSR81Q084867082N8FF","name":"Sides","is_active":true}
-{"id":"01M8ZAJYT1963C499AXWW3K3VA","restaurant_id":"01M8ZAJYT075JAZGM4GVE328K1","name":"Tacos","is_active":true}
-{"id":"01M8ZAJYT4PQPW82RV9J9HGN3F","restaurant_id":"01M8ZAJYT075JAZGM4GVE328K1","name":"Drinks","is_active":true}
-{"id":"01M8ZAJYTAW5SVFK7GM5768XW8","restaurant_id":"01M8ZAJYT8HSCFGEFJENMBPWJ2","name":"Rolls","is_active":true}
-{"id":"01M8ZAJYTE5ZYT8Y9M3Y68GJY1","restaurant_id":"01M8ZAJYT8HSCFGEFJENMBPWJ2","name":"Appetizers","is_active":true}
+{"id":"01M92C5XEB5A26BHETTK7FTBGR","restaurant_id":"01M92C5XE81HY4GBAB0RVJJ49J","name":"Lunch Menu","is_active":true}
+{"id":"01M92C5XEKGVNFGMPRZEKVANAY","restaurant_id":"01M92C5XE81HY4GBAB0RVJJ49J","name":"Dinner Menu","is_active":true}
+{"id":"01M92C5XERH105J0J4SWEE7P7B","restaurant_id":"01M92C5XEQPZCFZE9BP14JCP50","name":"Classic Pizzas","is_active":true}
+{"id":"01M92C5XEW4NN94EAX6YNN4NCM","restaurant_id":"01M92C5XEQPZCFZE9BP14JCP50","name":"Sides","is_active":true}
+{"id":"01M92C5XF27JDCPSWRQ9YA0H8T","restaurant_id":"01M92C5XF0JZ4E0E58899NFQ27","name":"Burgers","is_active":true}
+{"id":"01M92C5XF6QZHHK236Q5ZD7JAT","restaurant_id":"01M92C5XF0JZ4E0E58899NFQ27","name":"Sides","is_active":true}
+{"id":"01M92C5XFCAEMME6ZF12JWCW48","restaurant_id":"01M92C5XFAZV7KZ7PHY2FH3WR4","name":"Tacos","is_active":true}
+{"id":"01M92C5XFGCMN9QKN73YXGH3W2","restaurant_id":"01M92C5XFAZV7KZ7PHY2FH3WR4","name":"Drinks","is_active":true}
+{"id":"01M92C5XFS1NYY3DKGAFS4MA36","restaurant_id":"01M92C5XFP1R222W5NP8MYBDS4","name":"Rolls","is_active":true}
+{"id":"01M92C5XFX7EGP09HRWSXC33H5","restaurant_id":"01M92C5XFP1R222W5NP8MYBDS4","name":"Appetizers","is_active":true}

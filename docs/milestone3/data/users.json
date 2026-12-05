@@ -1,0 +1,3 @@
+{"id":"01M92C5WSV1CGYAKBW6SNCBMWT","username":"admin","email":"admin@test.com","password_hash":"$2b$12$MgujCfiDpl0KWZJuSVJtCuIpPIWkN9YVDoDD/JOrggqMaqWgiSPBq","is_active":true,"delivery_address":null}
+{"id":"01M92C5X3Z9JJKH5Q7X8HT179C","username":"customer","email":"customer@test.com","password_hash":"$2b$12$C4/rpsABdhOEfS3SOqRsFOzoLboqEDNdnXBqK3vZWQPIgDwMwYwSG","is_active":true,"delivery_address":null}
+{"id":"01M92C5XE0NJ56YJVD5GXC2G0K","username":"owner","email":"owner@test.com","password_hash":"$2b$12$Jcle0aOIlhH2vM5q9jX2fem/LFAuuS8QAbDMJeBLhr.GEQnujPb8.","is_active":true,"delivery_address":null}
