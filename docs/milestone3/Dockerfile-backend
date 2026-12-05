@@ -1,0 +1,13 @@
+FROM python:3.13-slim
+
+RUN mkdir /project
+WORKDIR /project
+COPY requirements.txt ./
+COPY .env.docker-backend ./.env
+RUN python -m venv ./.venv
+RUN . ./.venv/bin/activate
+RUN python -m pip install -r ./requirements.txt
+
+COPY ./app ./app
+
+CMD ["python", "-m", "fastapi", "run", "--port", "8000"]

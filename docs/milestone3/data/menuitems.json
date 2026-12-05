@@ -1,0 +1,20 @@
+{"id":"01M92C5XEE2AR6FYKMHM8JAHQJ","menu_id":"01M92C5XEB5A26BHETTK7FTBGR","restaurant_id":"01M92C5XE81HY4GBAB0RVJJ49J","name":"Small Spaghetti","price":2.0,"is_active":true}
+{"id":"01M92C5XEH4GW58KH474Q3T3NS","menu_id":"01M92C5XEB5A26BHETTK7FTBGR","restaurant_id":"01M92C5XE81HY4GBAB0RVJJ49J","name":"Large Spaghetti","price":5.0,"is_active":true}
+{"id":"01M92C5XEM8W49XVSN6R87GQV7","menu_id":"01M92C5XEKGVNFGMPRZEKVANAY","restaurant_id":"01M92C5XE81HY4GBAB0RVJJ49J","name":"Meatballs","price":3.0,"is_active":true}
+{"id":"01M92C5XEPSY1ZE3MEXBDNHNBE","menu_id":"01M92C5XEKGVNFGMPRZEKVANAY","restaurant_id":"01M92C5XE81HY4GBAB0RVJJ49J","name":"Garlic Bread","price":4.0,"is_active":true}
+{"id":"01M92C5XET8VW1R6K4GH3Z0464","menu_id":"01M92C5XERH105J0J4SWEE7P7B","restaurant_id":"01M92C5XEQPZCFZE9BP14JCP50","name":"Cheese Pizza","price":10.0,"is_active":true}
+{"id":"01M92C5XEVX63KJ51CHBPPSD9Y","menu_id":"01M92C5XERH105J0J4SWEE7P7B","restaurant_id":"01M92C5XEQPZCFZE9BP14JCP50","name":"Pepperoni Pizza","price":12.0,"is_active":true}
+{"id":"01M92C5XEX9QVVNV5523598Q2F","menu_id":"01M92C5XEW4NN94EAX6YNN4NCM","restaurant_id":"01M92C5XEQPZCFZE9BP14JCP50","name":"Chicken Wings","price":8.0,"is_active":true}
+{"id":"01M92C5XEY3KGE2KMT9PHDMKAF","menu_id":"01M92C5XEW4NN94EAX6YNN4NCM","restaurant_id":"01M92C5XEQPZCFZE9BP14JCP50","name":"Caesar Salad","price":6.0,"is_active":true}
+{"id":"01M92C5XF40B7QVPBBGGJS0E2Z","menu_id":"01M92C5XF27JDCPSWRQ9YA0H8T","restaurant_id":"01M92C5XF0JZ4E0E58899NFQ27","name":"Whopper","price":3.0,"is_active":true}
+{"id":"01M92C5XF5P8N20YGTA56JF5XM","menu_id":"01M92C5XF27JDCPSWRQ9YA0H8T","restaurant_id":"01M92C5XF0JZ4E0E58899NFQ27","name":"Double Whopper","price":5.5,"is_active":true}
+{"id":"01M92C5XF81E5HVYNGQST39E5J","menu_id":"01M92C5XF6QZHHK236Q5ZD7JAT","restaurant_id":"01M92C5XF0JZ4E0E58899NFQ27","name":"Fries","price":2.0,"is_active":true}
+{"id":"01M92C5XF9MVX0FNAYQNCR9A0R","menu_id":"01M92C5XF6QZHHK236Q5ZD7JAT","restaurant_id":"01M92C5XF0JZ4E0E58899NFQ27","name":"Onion Rings","price":3.0,"is_active":true}
+{"id":"01M92C5XFD26FDCPH9WJ83WWNX","menu_id":"01M92C5XFCAEMME6ZF12JWCW48","restaurant_id":"01M92C5XFAZV7KZ7PHY2FH3WR4","name":"Beef Taco","price":3.0,"is_active":true}
+{"id":"01M92C5XFEFY744XB5HXD8NV1X","menu_id":"01M92C5XFCAEMME6ZF12JWCW48","restaurant_id":"01M92C5XFAZV7KZ7PHY2FH3WR4","name":"Chicken Taco","price":3.0,"is_active":true}
+{"id":"01M92C5XFJKZBQW7N97390E3K8","menu_id":"01M92C5XFGCMN9QKN73YXGH3W2","restaurant_id":"01M92C5XFAZV7KZ7PHY2FH3WR4","name":"Soda","price":1.0,"is_active":true}
+{"id":"01M92C5XFM6P3CN4TQN6Y6CSA5","menu_id":"01M92C5XFGCMN9QKN73YXGH3W2","restaurant_id":"01M92C5XFAZV7KZ7PHY2FH3WR4","name":"Bottled Water","price":1.0,"is_active":true}
+{"id":"01M92C5XFTXBQSZVN01E1CQGEX","menu_id":"01M92C5XFS1NYY3DKGAFS4MA36","restaurant_id":"01M92C5XFP1R222W5NP8MYBDS4","name":"California Roll","price":6.0,"is_active":true}
+{"id":"01M92C5XFW8587XFRR6PGPAJAT","menu_id":"01M92C5XFS1NYY3DKGAFS4MA36","restaurant_id":"01M92C5XFP1R222W5NP8MYBDS4","name":"Spicy Tuna Roll","price":8.0,"is_active":true}
+{"id":"01M92C5XFYXJAN0NEY1M563XZY","menu_id":"01M92C5XFX7EGP09HRWSXC33H5","restaurant_id":"01M92C5XFP1R222W5NP8MYBDS4","name":"Edamame","price":4.0,"is_active":true}
+{"id":"01M92C5XG2HEX2KBJ66QTERW65","menu_id":"01M92C5XFX7EGP09HRWSXC33H5","restaurant_id":"01M92C5XFP1R222W5NP8MYBDS4","name":"Miso Soup","price":2.0,"is_active":true}
