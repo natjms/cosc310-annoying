@@ -85,7 +85,7 @@
                 <p class="cancelled">✕ cancelled</p>
             {:else}
                 <div class="timeline">
-                    {#each STAGES.filter((s) => s !== "cancelled") as stage, i}
+                    {#each ACTIVE_STAGES.filter((s) => s !== "cancelled") as stage, i}
                         <div
                             class="stage"
                             class:done={i < order.stageIndex}

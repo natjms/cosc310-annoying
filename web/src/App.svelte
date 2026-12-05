@@ -31,6 +31,7 @@
 <!-- html here -->
 {#if currentPage !== "login"}
     <nav class="nav-bar">
+        <span class="greeting">hello, {JSON.parse(localStorage.getItem("user") || "{}").username} ({JSON.parse(localStorage.getItem("roles") || "[]").join(", ")})</span>
         <button on:click={() => navigate("restaurants")}>Restaurants</button>
 
         {#if userIs("customer")}
@@ -39,7 +40,7 @@
         {/if}
 
         {#if userIs("restaurateur") || userIs("admin")}
-            <button on:click={() => navigate("admin")}>Admin</button>
+            <button on:click={() => navigate("admin panel")}>Admin</button>
         {/if}
         {#if userIs("admin")}
             <button on:click={() => navigate("reports")}>Reports</button>

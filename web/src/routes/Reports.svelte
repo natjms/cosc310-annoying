@@ -13,9 +13,9 @@
         try {
             composite = await apiCall("/reports/all");
             const allRestaurants = await apiCall("/restaurants/");
-            restaurants = allRestaurants.filter(
-                (rst) => rst.owner_id === user().id,
-            );
+            restaurants
+                ? allRestaurants
+                : allRestaurants.filter((rst) => rst.owner_id === user().id);
         } catch (e) {
             error = e.message;
         } finally {
@@ -88,7 +88,7 @@
             <button onclick={() => selectRestaurant(r.id)}>{r.name}</button>
         {/each}
     </div>
-
+    <!--
     <!-- selected report section below -->
     {#if selectedReport}
         <div class="restaurant-card">
@@ -127,5 +127,5 @@
         </div>
     {/if}
 {/if}
-<!-- css here -->
+--><!-- css here -->
 <stye> </stye>

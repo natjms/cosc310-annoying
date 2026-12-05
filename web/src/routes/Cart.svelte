@@ -117,6 +117,17 @@
         }
     }
 
+    async function updateQuantity(itemId, newQuantity) {
+        if (newQuantity <= 0) return removeItem(itemId);
+        try {
+            await apiCall(`/carts/${itemId}`, "PATCH", {
+                quantity: newQuantity,
+            });
+            await loadCart();
+        } catch (e) {
+            alert(e.message);
+        }
+    }
     onMount(() => {
         loadCart();
         loadAddress();
@@ -138,17 +149,10 @@
 {:else}
     <div class="restaurant-card">
         <h3>delivery address</h3>
-        {#if address && !editingAddress}
+        {#if address}
             <p>{address.street},{address.city},{address.postal_code}</p>
         {:else}
-            {#if !address}
-                <p>you havent set an address yet</p>{/if}
-            <input type="text" bind:value={addrForm.street} /> placeholder
-            street
-            <input type="text" bind:value={addrForm.city} /> placeholder city
-            <input type="text" bind:value={addrForm.postal_code} /> placeholder
-            postal code
-            <button onclick={saveAddress}>save address?</button>
+            <p>no address set! go to your profile please.</p>
         {/if}
     </div>
 
@@ -159,8 +163,27 @@
                     <li>
                         <span>item id: {item.name} (x{item.quantity})</span>
                         <span>${item.subtotal.toFixed(2)}</span>
+                        <button
+                            onclick={() =>
+                                updateQuantity(
+                                    item.menu_item_id,
+                                    item.quantity - 1,
+                                )}
+                        >
+                            −
+                        </button>
+                        <span>{item.quantity}</span>
+                        <button
+                            onclick={() =>
+                                updateQuantity(
+                                    item.menu_item_id,
+                                    item.quantity + 1,
+                                )}
+                        >
+                            +
+                        </button>
                         <button onclick={() => removeItem(item.menu_item_id)}>
-                            remove item
+                            remove
                         </button>
                     </li>
                 {/each}

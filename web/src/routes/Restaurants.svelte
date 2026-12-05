@@ -62,17 +62,13 @@
             // Activate this restaurant's cart,
             await apiCall(
                 `/carts/activate?restaurant_id=${restaurantId}`,
-                "POST"
+                "POST",
             );
 
-            await apiCall(
-                "/carts/add",
-                "POST",
-                {
-                    "menu_item_id": menuItemId,
-                    "quantity": 1,
-                }
-            );
+            await apiCall("/carts/add", "POST", {
+                menu_item_id: menuItemId,
+                quantity: 1,
+            });
 
             const btn = document.getElementById(`btn-${menuItemId}`);
             if (btn) {
@@ -115,7 +111,10 @@
                         <p>no menu available.</p>
                     {:else}
                         {#each menusCache[restaurant.id] as menu}
-                            <Menu menuId={menu.id} />
+                            <Menu
+                                menuId={menu.id}
+                                on:select={(e) => dispatch("select", e.detail)}
+                            />
                         {/each}
                     {/if}
                 </div>
