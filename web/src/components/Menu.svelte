@@ -68,6 +68,16 @@
         loadData();
     }
 
+    async function toggleMenuActive() {
+        await apiCall(`/menus/${menu.id}/${menu.is_active ? "deactivate" : "activate"}`, "POST");
+        loadData();
+    }
+
+    async function addMenuItem(data) {
+        await apiCall(`/menu-items/?menu=${menu.id}`, "POST", data);
+        loadData();
+    }
+
     function updateMenuItemFactory(menuItemId) {
         return async function(data) {
             await apiCall(`/menu-items/${menuItemId}`, "PATCH", {
@@ -91,19 +101,41 @@
 
 <div>
     {#if !loading}
-        <p> <strong>{menu.name}</strong> </p>
+        <p class={!menu.is_active && "inactive"}> <strong>{menu.name}</strong> </p>
 
-        <MiniForm
-            name="update menu"
-            callback={updateMenuFactory(menuId)}
-            inputs={[
-                {
-                    name: "name",
-                    placeholder: "name",
-                    required: true,
-                    type: "text",
-                }
-            ]}/>
+        {#if userCanManage()}
+            <button on:click={toggleMenuActive}>
+                {menu.is_active ? "deactivate" : "activate"}
+            </button>
+            <MiniForm
+                name="update menu"
+                callback={updateMenuFactory(menuId)}
+                inputs={[
+                    {
+                        name: "name",
+                        placeholder: "name",
+                        required: true,
+                        type: "text",
+                    }
+                ]}/>
+            <MiniForm
+                name="add menu item"
+                callback={addMenuItem}
+                inputs={[
+                    {
+                        name: "name",
+                        placeholder: "name",
+                        type: "text",
+                        required: true,
+                    },
+                    {
+                        name: "price",
+                        placeholder: "price",
+                        type: "number",
+                        required: true,
+                    }
+                ]} />
+        {/if}
     {/if}
 
     <ul>
@@ -188,6 +220,6 @@
     }
 
     .inactive {
-        color: grey;
+        color: red;
     }
 </style>
