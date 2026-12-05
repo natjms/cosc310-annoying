@@ -5,6 +5,7 @@ load_dotenv(".env")
 
 from app.exceptions import ResourceConflictException  # noqa:E402
 from app.models.role import RoleName  # noqa:E402
+from app.models.address import Address # noqa:E402
 from app.services import menu as menu_service  # noqa:E402
 from app.services import menu_item as menu_item_service  # noqa:E402
 from app.services import restaurant as restaurant_service  # noqa:E402
@@ -16,6 +17,7 @@ def run_regen():
     print("starting database (re)generation...")
 
     # users/roles
+    delivery_address = Address(street="123 Address Street", city="Kelowna", postal_code="V1V 1V8")
     print("\n" + "creating users...")
     users_data = [
         {
@@ -39,7 +41,12 @@ def run_regen():
     for u in users_data:
         try:
             # password is always "password" to keep things simple
-            user = user_service.register_user(u["username"], u["email"], "password")
+            user = user_service.register_user(
+                u["username"],
+                u["email"],
+                "password",
+                delivery_address=delivery_address
+            )
             print(f"[+] created user: {u['username']}")
         except ResourceConflictException:
             # fetch pre-existing users

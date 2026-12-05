@@ -1,3 +1,3 @@
-{"id":"01M8ZAJY4TK8MKDASQ8KSH549D","username":"admin","email":"admin@test.com","password_hash":"$2b$12$whJVQiD.Phro6AP8v1aMpup.WxUNyJJLJR4SBgmGJClmF025Gflyq","is_active":true}
-{"id":"01M8ZAJYEXKN2Y7Q5F2DMX4YNS","username":"customer","email":"customer@test.com","password_hash":"$2b$12$IxzG7sLaqG7c53Mr1j.sKuBwD8gxFZRA.BNOaowJOnPhRXapJYHd.","is_active":true}
-{"id":"01M8ZAJYRWBZ87B86Q8B7HMMQH","username":"owner","email":"owner@test.com","password_hash":"$2b$12$/KIkSVldVT2gQgoF7sqd2urvuVDnVWXf0Amo3/rhA25KRZyP/ELzy","is_active":true}
+{"id":"01M92C5WSV1CGYAKBW6SNCBMWT","username":"admin","email":"admin@test.com","password_hash":"$2b$12$MgujCfiDpl0KWZJuSVJtCuIpPIWkN9YVDoDD/JOrggqMaqWgiSPBq","is_active":true,"delivery_address":null}
+{"id":"01M92C5X3Z9JJKH5Q7X8HT179C","username":"customer","email":"customer@test.com","password_hash":"$2b$12$C4/rpsABdhOEfS3SOqRsFOzoLboqEDNdnXBqK3vZWQPIgDwMwYwSG","is_active":true,"delivery_address":null}
+{"id":"01M92C5XE0NJ56YJVD5GXC2G0K","username":"owner","email":"owner@test.com","password_hash":"$2b$12$Jcle0aOIlhH2vM5q9jX2fem/LFAuuS8QAbDMJeBLhr.GEQnujPb8.","is_active":true,"delivery_address":null}
