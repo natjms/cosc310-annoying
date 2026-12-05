@@ -54,7 +54,7 @@ def checkout(user_id: ULID) -> Order:
     """
 
     cart = get_active_cart(user_id)
-
+    user = user_service.find_user_by_id(user_id)
     if len(cart.items) == 0:
         raise ConstraintViolationException("Your cart is empty. Try adding some items")
 
@@ -78,7 +78,7 @@ def checkout(user_id: ULID) -> Order:
             name_at_order_time=menu_item.name,
         )
 
-        order_items[menu_item.id] = order_item
+        order_items[order_item.id] = order_item
         total += menu_item.price * cart_item.quantity
 
     order = order_service.create_order(
@@ -86,6 +86,7 @@ def checkout(user_id: ULID) -> Order:
         restaurant_id=cart.restaurant_id,
         items=order_items,
         total_price=total,
+        delivery_address=user.delivery_address,
     )
 
     clear_cart(user_id)

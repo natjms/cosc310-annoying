@@ -301,11 +301,7 @@ class CompositeReport(BaseReport):
 
 
 def _fix_datetime_tz(dt: datetime) -> datetime:
-    return (
-        dt.replace(tzinfo=UTC)
-        if dt.tzinfo is None
-        else dt.astimezone(UTC)
-    )
+    return dt.replace(tzinfo=UTC) if dt.tzinfo is None else dt.astimezone(UTC)
 
 
 def create_restaurant_report(

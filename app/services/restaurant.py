@@ -6,8 +6,8 @@ from app.models.restaurant import Restaurant
 from app.models.role import RoleName
 from app.repositories.repo import UniqueError
 from app.repositories.restaurant import restaurants
-from app.services.user import find_user_by_id
 from app.services.role import user_has_role
+from app.services.user import find_user_by_id
 
 
 def list_all_restaurants() -> list[Restaurant]:

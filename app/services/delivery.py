@@ -20,7 +20,7 @@ def get_driver(driver_id: ULID | str) -> Driver:
 def list_drivers(include_inactive: bool = False) -> list[Driver]:
     if include_inactive:
         return drivers.select()
-    return drivers.select(is_active=False)
+    return drivers.select(is_active=True)
 
 
 def update_driver(driver_id: ULID | str, changes: dict) -> Driver:

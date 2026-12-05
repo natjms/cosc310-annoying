@@ -3,6 +3,7 @@ from datetime import UTC, datetime
 from ulid import ULID
 
 from app.exceptions import ConstraintViolationException, MissingValueException
+from app.models.address import Address
 from app.models.order import (
     ORDER_STATE_TRANSITIONS,
     Order,
@@ -22,6 +23,7 @@ def create_order(
     restaurant_id: ULID,
     items: dict[ULID, OrderItem],
     total_price: float,
+    delivery_address: Address | None = None,
 ) -> Order:
     """
     Create an order. Note that this function does not represent a complete
@@ -68,13 +70,14 @@ def get_restaurateur_orders(user_id: ULID, status: OrderStatus | None = None):
     are returned in reverse chronological order by when they were last updated
     """
     restaurants = find_restaurants_by_owner(user_id)
-    orders = []
+    # name uses snarfed so it doesn't shadow the repo
+    snarfed_orders = []
 
     for restaurant in restaurants:
         restaurant_orders = get_restaurant_orders(restaurant.id, status)
-        orders.extend(restaurant_orders)
+        snarfed_orders.extend(restaurant_orders)
 
-    return sorted(orders, key=lambda o: o.updated_at, reverse=True)
+    return sorted(snarfed_orders, key=lambda o: o.updated_at, reverse=True)
 
 
 def get_order_by_id(order_id: ULID) -> Order:
