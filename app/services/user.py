@@ -10,6 +10,7 @@ from app.exceptions import (
 )
 from app.models.role import RoleName
 from app.models.user import User
+from app.models.address import Address
 from app.repositories.repo import UniqueError
 from app.repositories.user import users
 from app.services import role as role_service
@@ -72,7 +73,7 @@ def register_user(
     password_plaintext: str,
     role=None,
     dangerously_set_password_hash: str = None,
-    delivery_address: dict | None = None,
+    delivery_address: Address | None = None,
 ) -> User:
     _check_for_conflicts(username, email)
 
@@ -89,7 +90,11 @@ def register_user(
         password_hash = dangerously_set_password_hash
 
     user = users.create(
-        username=username, email=email, password_hash=password_hash, is_active=True
+        username=username,
+        email=email,
+        password_hash=password_hash,
+        delivery_address=delivery_address,
+        is_active=True
     )
 
     if role is not None:

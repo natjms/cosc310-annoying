@@ -30,6 +30,12 @@ def positive_float(value: float) -> float:
         raise ValueError("Given numeric float value must not be less than zero")
     return value
 
+def maybe_positive_float(value: float | None) -> float | None:
+    if value is not None:
+        return positive_float(value)
+    else:
+        return None
+
 
 def positive_int(value: int) -> int:
     if value <= 0:
