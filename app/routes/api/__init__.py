@@ -3,6 +3,7 @@ from fastapi import APIRouter
 from .auth import router as auth_router
 from .cart import router as cart_router
 from .delivery import router as delivery_router
+from .favourite import router as favourite_router
 from .fulfillment import router as fulfillment_router
 from .menu import router as menu_router
 from .menu_item import router as menu_item_router
@@ -27,3 +28,4 @@ api_router.include_router(order_router)
 api_router.include_router(fulfillment_router)
 api_router.include_router(report_router)
 api_router.include_router(delivery_router)
+api_router.include_router(favourite_router)

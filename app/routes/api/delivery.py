@@ -28,7 +28,4 @@ def list_drivers(
 @router.get("/{driver_id}", summary="get driver by ID")
 def get_driver(driver_id: str, x_token: Annotated[str, Header()]) -> Driver:
     guard_authorization(x_token, {"customer", "restaurateur", "admin"})
-    try:
-        return delivery_service.get_driver(driver_id)
-    except MissingValueException as e:
-        raise HTTPException(status_code=404, detail=e.message)
+    return delivery_service.get_driver(driver_id)

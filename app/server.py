@@ -3,7 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
-from .exceptions import ConstraintViolationException, MissingValueException
+from .exceptions import AppBaseException
 from .routes import router
 
 
@@ -28,13 +28,13 @@ app.add_middleware(
 app.include_router(router)
 
 
-@app.exception_handler(MissingValueException)
-def missing_value_handler(_request: Request, e: MissingValueException) -> ErrorResponse:
-    return JSONResponse(status_code=404, content={"message": e.message})
 
 
-@app.exception_handler(ConstraintViolationException)
-def constraint_violation_handler(
-    _request: Request, e: ConstraintViolationException
-) -> ErrorResponse:
-    return JSONResponse(status_code=400, content={"message": e.message})
+@app.exception_handler(AppBaseException)
+async def exception_handler(
+    _request: Request, exception: AppBaseException
+) -> JSONResponse:
+    return JSONResponse(
+        status_code=exception.status_code,
+        content={"detail": exception.message},
+    )

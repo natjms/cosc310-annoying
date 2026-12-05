@@ -1,5 +1,6 @@
 from .cart import carts
 from .delivery import drivers
+from .favorite import favourites
 from .menu import menus
 from .menu_item import menu_items
 from .order import orders

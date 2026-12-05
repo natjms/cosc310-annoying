@@ -4,6 +4,8 @@ from enum import StrEnum
 from pydantic import BaseModel
 from ulid import ULID
 
+from app.models.address import Address
+
 from .order_item import OrderItem
 
 
@@ -45,7 +47,7 @@ class Order(BaseModel):
     items: dict[ULID, OrderItem] = {}
     status: OrderStatus = OrderStatus.placed
     status_history: list[OrderStatusChanges] = []
-    delivery_address: str = ""
+    delivery_address: Address | None = None
     total_price: float = 0
     driver_id: ULID | None = None
 
