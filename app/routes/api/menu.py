@@ -16,14 +16,14 @@ from app.models.restaurant import (
 from app.models.user import User
 from app.repositories.repo import UniqueError
 from app.services.auth import guard_authorization
+from app.services.management import (
+    recursively_activate_menu,
+    recursively_deactivate_menu,
+)
 from app.services.menu import create_menu, list_restaurant_menus
 from app.services.restaurant import (
-    create_restaurant,
     find_restaurant_by_id,
     guard_restaurant_ownership,
-    list_all_restaurants,
-    search_restaurants,
-    update_restaurant,
 )
 from app.services.user import find_user_by_id
 
@@ -34,19 +34,22 @@ router = APIRouter(prefix="/menus")
     "/",
     summary="Returns the menus for the given restaurant",
 )
-def get_all_menus_by_restaurant_id(restaurant: ULID) -> list[Menu]:
+def get_all_menus_by_restaurant_id(
+    restaurant: ULID, include_inactive: bool = False
+) -> list[Menu]:
     """
     Retrieve all menus from a given restaurant.
 
     Args:
         restaurant: The ID of the restaurant.
+        include_inactive: Include menus that have been deactivated
 
     Returns:
         A list of restaurant menus.
     """
     try:
         restaurant_record = find_restaurant_by_id(restaurant)
-        return list_restaurant_menus(restaurant_record.id)
+        return list_restaurant_menus(restaurant_record.id, include_inactive)
         # TODO: possibly also check if the restaurant is active?
     except UniqueError:
         raise HTTPException(status_code=404, detail="Restaurant is nonexistent")
@@ -100,12 +103,31 @@ def patch_menu(
         raise HTTPException(status_code=404, detail="menu not found")
 
 
-@router.delete("/{menu_id}", summary="delete a menu by id")
-def delete_menu(menu_id: ULID, x_token: Annotated[str, Header()]) -> None:
+@router.post("/{menu_id}/deactivate", summary="Deactivate a menu and its items")
+def deactivate_menu(
+    menu_id: ULID, response: Response, x_token: Annotated[str, Header()]
+) -> None:
     (user, *_) = guard_authorization(x_token, {"restaurateur"})
-    guard_restaurant_ownership(request.restaurant_id, user.id)
 
     try:
-        service.delete_menu(None, menu_id)
-    except MissingValueException:
-        raise HTTPException(status_code=404, detail="menu not found")
+        menu = service.get_menu_by_id(menu_id)
+        guard_restaurant_ownership(menu.restaurant_id, user.id)
+        recursively_deactivate_menu(menu_id)
+        response.status_code = status.HTTP_204_NO_CONTENT
+    except MissingValueException as e:
+        raise HTTPException(status_code=404, detail=e.message)
+
+
+@router.post("/{menu_id}/activate", summary="Activate a menu and its items")
+def activate_menu(
+    menu_id: ULID, response: Response, x_token: Annotated[str, Header()]
+) -> None:
+    (user, *_) = guard_authorization(x_token, {"restaurateur"})
+
+    try:
+        menu = service.get_menu_by_id(menu_id)
+        guard_restaurant_ownership(menu.restaurant_id, user.id)
+        recursively_activate_menu(menu_id)
+        response.status_code = status.HTTP_204_NO_CONTENT
+    except MissingValueException as e:
+        raise HTTPException(status_code=404, detail=e.message)
