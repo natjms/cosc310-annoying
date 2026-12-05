@@ -20,5 +20,5 @@ class PostRestaurantRequest(BaseModel):
 
 
 class PatchRestaurantRequest(BaseModel):
-    name: Annotated[str, AfterValidator(v.coerce_empty_string_to_none)]
-    address: Annotated[str, AfterValidator(v.coerce_empty_string_to_none)]
+    name: Annotated[str | None, AfterValidator(v.coerce_empty_string_to_none)] = None
+    address: Annotated[str | None, AfterValidator(v.coerce_empty_string_to_none)] = None
