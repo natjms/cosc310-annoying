@@ -3,9 +3,10 @@
     import Orders from "@/routes/Orders.svelte";
     import Restaurants from "@/routes/Restaurants.svelte";
     import Login from "@/routes/Login.svelte";
+    import User from "@/routes/User.svelte";
     import Admin from "@/routes/Admin.svelte";
     import { apiCall } from "@/lib/api.js";
-    import { userIs } from "@/lib/security.js";
+    import { user, userIs } from "@/lib/security.js";
 
     let currentPage = localStorage.getItem("token") ? "restaurants" : "login";
     let activeRestaurantId = null;
@@ -40,6 +41,7 @@
         {#if userIs("restaurateur") || userIs("admin")}
             <button on:click={() => navigate("admin")}>Admin</button>
         {/if}
+        <button on:click={() => navigate("user")}>Account</button>
         <button style="color: #ff5555" on:click={logout}>Logout</button>
     </nav>
 {/if}
@@ -50,6 +52,8 @@
 
     {#if currentPage === "login"}
         <Login on:login={() => navigate("restaurants")} />
+    {:else if currentPage === "user"}
+        <User />
     {:else if currentPage === "restaurants"}
         <Restaurants on:select={(e) => navigate("cart", e.detail)} />
     {:else if currentPage === "cart"}
