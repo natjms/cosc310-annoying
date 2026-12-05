@@ -46,7 +46,6 @@ def get_all_menus_by_restaurant_id(restaurant: ULID) -> list[Menu]:
     """
     restaurant_record = find_restaurant_by_id(restaurant)
     return list_restaurant_menus(restaurant_record.id)
-    # TODO: possibly also check if the restaurant is active?
 
 
 @router.post(
