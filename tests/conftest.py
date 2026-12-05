@@ -62,7 +62,7 @@ class Helpers:
     @staticmethod
     def mock_user_and_session(role):
         user = Helpers.mock_user(role)
-        session = auth_service.log_in(user.username, "AVeryStr0ngPassw0rd!")
+        session = session_service.create_session(user.id)
         return {"user": user, "session": session}
 
     @staticmethod
