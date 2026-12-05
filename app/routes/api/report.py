@@ -12,7 +12,11 @@ from app.services.report import (
     create_composite_report,
     create_restaurant_report,
 )
-from app.services.restaurant import find_restaurant_by_id, find_restaurants_by_owner
+from app.services.restaurant import (
+    find_restaurant_by_id,
+    find_restaurants_by_owner,
+    list_all_restaurants,
+)
 
 router = APIRouter(prefix="/reports")
 
@@ -22,9 +26,9 @@ router = APIRouter(prefix="/reports")
     summary="Returns the composite report of all restaurants owned by the current user",
 )
 def get_reports_all(x_token: Annotated[str, Header()]) -> CompositeReport:
-    (user, _, _) = guard_authorization(x_token, {RoleName.restaurateur})
+    (user, _, _) = guard_authorization(x_token, {RoleName.admin})
     return create_composite_report(
-        [restaurant.id for restaurant in find_restaurants_by_owner(user.id)]
+        [restaurant.id for restaurant in list_all_restaurants(include_inactive=True)]
     )
 
 
@@ -35,12 +39,6 @@ def get_reports_all(x_token: Annotated[str, Header()]) -> CompositeReport:
 def get_report_restaurant(
     restaurant_id: ULID, x_token: Annotated[str, Header()]
 ) -> RestaurantReport:
-    (user, _, _) = guard_authorization(x_token, {RoleName.restaurateur})
-
-    restaurant = find_restaurant_by_id(restaurant_id)
-    if user.id != restaurant.owner_id:
-        raise HTTPException(
-            status_code=403, detail="You do not have access to this restaurant's orders"
-        )
+    (user, _, _) = guard_authorization(x_token, {RoleName.admin})
 
     return create_restaurant_report(restaurant.id)

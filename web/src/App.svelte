@@ -1,4 +1,5 @@
 <script>
+    import Reports from "@/routes/Reports.svelte";
     import Cart from "@/routes/Cart.svelte";
     import Orders from "@/routes/Orders.svelte";
     import Restaurants from "@/routes/Restaurants.svelte";
@@ -30,7 +31,8 @@
 
 <!-- html here -->
 {#if currentPage !== "login"}
-    <nav class='nav-bar'>
+    <nav class="nav-bar">
+        <span class="greeting">hello, {JSON.parse(localStorage.getItem("user") || "{}").username} ({JSON.parse(localStorage.getItem("roles") || "[]").join(", ")})</span>
         <button on:click={() => navigate("restaurants")}>Restaurants</button>
 
         {#if userIs("customer")}
@@ -41,6 +43,9 @@
         {#if userIs("restaurateur") || userIs("admin")}
             <button on:click={() => navigate("admin")}>Admin</button>
         {/if}
+        {#if userIs("admin")}
+            <button on:click={() => navigate("reports")}>Reports</button>
+        {/if}
         <button on:click={() => navigate("user")}>Account</button>
         <button style="color: #ff5555" on:click={logout}>Logout</button>
     </nav>
@@ -48,7 +53,7 @@
 
 <main>
     <h1 id="top-banner">annoying frontend</h1>
-    <hr>
+    <hr />
 
     {#if currentPage === "login"}
         <Login on:login={() => navigate("restaurants")} />
@@ -65,6 +70,8 @@
         <Orders />
     {:else if currentPage === "admin"}
         <Admin />
+    {:else if currentPage === "reports"}
+        <Reports />
     {/if}
 </main>
 
