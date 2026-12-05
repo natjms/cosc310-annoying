@@ -42,7 +42,16 @@ def get_user_by_id(user_id: ULID, x_token: Annotated[str, Header()]) -> UserResp
 def create_user(
     payload: PostUserRequest, response: Response, role: RoleName | None = None
 ) -> UserResponse:
-    new_user = register_user(**payload.model_dump(), role=role)
+    delivery_address = payload.delivery_address
+
+    data = payload.model_dump()
+    del data["delivery_address"]
+
+    new_user = register_user(
+        **data,
+        delivery_address=delivery_address,
+        role=role
+    )
     response.status_code = status.HTTP_201_CREATED
     return UserResponse(**new_user.model_dump())
 
