@@ -134,15 +134,35 @@ def post_menu_item(
         raise HTTPException(status_code=404, detail=e.message)
 
 
-@router.delete(
-    "/{menu_item_id}", summary="delete a menu item using the id", status_code=204
+@router.post(
+    "/{menu_item_id}/deactivate", summary="Deactivate a menu item using the id"
 )
-def delete_menu_item(
+def deactivate_menu_item(
     menu_item_id: str,
+    response: Response,
     x_token: Annotated[str, Header()],
 ) -> None:
-    guard_authorization(x_token, {"restaurateur"})
+    (user, *_) = guard_authorization(x_token, {"restaurateur"})
     try:
+        menu_item = menu_item_service.get_menu_item(menu_item_id)
+        guard_restaurant_ownership(menu_item.restaurant_id, user.id)
         menu_item_service.deactivate_menu_item(menu_item_id)
+        response.status_code = status.HTTP_204_NO_CONTENT
+    except MissingValueException as e:
+        raise HTTPException(status_code=404, detail=e.message)
+
+
+@router.post("/{menu_item_id}/activate", summary="Activate a menu item using the id")
+def activate_menu_item(
+    menu_item_id: str,
+    response: Response,
+    x_token: Annotated[str, Header()],
+) -> None:
+    (user, *_) = guard_authorization(x_token, {"restaurateur"})
+    try:
+        menu_item = menu_item_service.get_menu_item(menu_item_id)
+        guard_restaurant_ownership(menu_item.restaurant_id, user.id)
+        menu_item_service.activate_menu_item(menu_item_id)
+        response.status_code = status.HTTP_204_NO_CONTENT
     except MissingValueException as e:
         raise HTTPException(status_code=404, detail=e.message)

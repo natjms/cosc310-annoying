@@ -1,6 +1,8 @@
 import pytest
 from ulid import ULID
 
+from app.services import menu_item as menu_item_service
+
 
 def test_create_and_retrieve_single_menu_item(client, full_restaurant):
     response = client.post(
@@ -103,3 +105,25 @@ def test_update_menu_item_with_empty_string_is_idempotent(client, full_restauran
         f"/api/menu-items/{full_restaurant['menu_items'][0].id}?menu={full_restaurant['menu'].id}"
     )
     assert retrieve_response.json()["name"] == full_restaurant["menu_items"][0].name
+
+
+def test_deactivate_activate(client, full_restaurant):
+    response = client.post(
+        f"/api/menu-items/{full_restaurant['menu_items'][0].id}/deactivate",
+        headers={"X-Token": full_restaurant["session"].token},
+    )
+
+    assert response.status_code == 204
+    assert not menu_item_service.get_menu_item(
+        full_restaurant["menu_items"][0].id
+    ).is_active
+
+    response = client.post(
+        f"/api/menu-items/{full_restaurant['menu_items'][0].id}/activate",
+        headers={"X-Token": full_restaurant["session"].token},
+    )
+
+    assert response.status_code == 204
+    assert menu_item_service.get_menu_item(
+        full_restaurant["menu_items"][0].id
+    ).is_active
