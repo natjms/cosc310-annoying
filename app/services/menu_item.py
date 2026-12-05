@@ -11,9 +11,7 @@ from app.services.utils import maybe_ulid
 UPDATEABLE_FIELDS = {"name", "price", "is_active"}
 
 
-def list_menu_items(
-    menu_id: ULID | str, include_inactive: bool = False
-) -> list[MenuItem]:
+def list_menu_items(menu_id: ULID, include_inactive: bool = False) -> list[MenuItem]:
     if include_inactive:
         return menu_items.select(menu_id=menu_id)
     return menu_items.select(menu_id=menu_id, is_active=True)

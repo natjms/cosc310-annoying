@@ -2,6 +2,8 @@ import pytest
 from ulid import ULID
 
 from app.exceptions import MissingValueException
+from app.services import menu as menu_service
+from app.services import menu_item as menu_item_service
 
 
 def test_cannot_get_nonexistent_restaurant(client):
@@ -63,3 +65,31 @@ def test_update_restaurant(client, full_restaurant):
         f"/api/restaurants/{full_restaurant['restaurant'].id}"
     )
     assert retrieve_response.json()["name"] == "Updated Restaurant"
+
+
+def test_deactivate_activate(client, full_restaurant):
+    response = client.post(
+        f"/api/restaurants/{full_restaurant['restaurant'].id}/deactivate",
+        headers={"X-Token": full_restaurant["session"].token},
+    )
+
+    assert response.status_code == 204
+
+    assert (
+        len(menu_service.list_restaurant_menus(full_restaurant["restaurant"].id)) == 0
+    )
+    menu = menu_service.list_restaurant_menus(
+        full_restaurant["restaurant"].id, include_inactive=True
+    )[0]
+    assert not menu.is_active
+
+    response = client.post(
+        f"/api/restaurants/{full_restaurant['restaurant'].id}/activate",
+        headers={"X-Token": full_restaurant["session"].token},
+    )
+
+    assert response.status_code == 204
+
+    assert len(menu_service.list_restaurant_menus(full_restaurant["restaurant"].id)) > 0
+    menu = menu_service.list_restaurant_menus(full_restaurant["restaurant"].id)[0]
+    assert menu.is_active

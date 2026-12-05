@@ -10,8 +10,11 @@ from app.services.role import user_has_role
 from app.services.user import find_user_by_id
 
 
-def list_all_restaurants() -> list[Restaurant]:
-    return restaurants.select()
+def list_all_restaurants(include_inactive: bool = False) -> list[Restaurant]:
+    if include_inactive:
+        return restaurants.select()
+    else:
+        return restaurants.select(is_active=True)
 
 
 def find_restaurant_by_id(restaurant_id: ULID | str) -> Restaurant:
@@ -49,8 +52,15 @@ def update_restaurant(restaurant_id: str, data: dict) -> Restaurant:
     return restaurants.update(id=restaurant_id, **data)
 
 
-def delete_restaurant(restaurant_id: str) -> None:
-    restaurants.delete(id=restaurant_id)
+def set_restaurant_active(restaurant_id: ULID, is_active: bool) -> Restaurant:
+    restaurant = find_restaurant_by_id(restaurant_id)
+    if is_active == restaurant.is_active:
+        return restaurant
+    return restaurants.update(id=restaurant_id, is_active=is_active)
+
+
+def deactivate_restaurant(restaurant_id: ULID) -> Restaurant:
+    return set_restaurant_active(restaurant_id, False)
 
 
 def guard_restaurant_ownership(restaurant_id: ULID, user_id: ULID) -> None:
