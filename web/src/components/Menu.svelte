@@ -86,24 +86,25 @@
             loadData();
         }
     }
-
 </script>
 
 <div>
     {#if !loading}
         <p> <strong>{menu.name}</strong> </p>
 
-        <MiniForm
-            name="update menu"
-            callback={updateMenuFactory(menuId)}
-            inputs={[
-                {
-                    name: "name",
-                    placeholder: "name",
-                    required: true,
-                    type: "text",
-                }
-            ]}/>
+        {#if userCanManage() }
+            <MiniForm
+                name="update menu"
+                callback={updateMenuFactory(menuId)}
+                inputs={[
+                    {
+                        name: "name",
+                        placeholder: "name",
+                        required: true,
+                        type: "text",
+                    }
+                ]}/>
+        {/if}
     {/if}
 
     <ul>
