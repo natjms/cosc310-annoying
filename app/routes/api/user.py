@@ -4,6 +4,7 @@ from fastapi import APIRouter, Header, HTTPException, Request, Response, status
 from ulid import ULID
 
 from app.exceptions import MissingValueException, ResourceConflictException
+from app.models.address import Address
 from app.models.role import RoleName
 from app.models.user import PatchUserRequest, PostUserRequest, User, UserResponse
 from app.services.auth import guard_authentication, guard_authorization
