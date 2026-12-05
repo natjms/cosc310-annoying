@@ -1,5 +1,7 @@
+from .address import Address
 from .cart import Cart, CartItem
 from .delivery import Driver
+from .favourite import Favourite
 from .menu import Menu, PatchMenuRequest, PostMenuRequest
 from .menu_item import MenuItem
 from .order import Order, OrderItem
