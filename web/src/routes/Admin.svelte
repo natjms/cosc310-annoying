@@ -1,112 +1,83 @@
 <script>
     import { onMount } from "svelte";
     import { apiCall } from "@/lib/api";
-    import { roles } from "@/lib/security";
+    import { userIs, userCanManage, user } from "@/lib/security";
+    import MiniForm from "@/components/MiniForm.svelte";
+    import Menu from "@/components/Menu.svelte";
 
-    let user = {};
-    let restaurants = [];
+    let restaurants = $state([]);
+    let restaurantMenus = $state({});
     let message = "";
 
-    let expandedRestaurantId = null;
-    let menusCache = {};
-
-    let newRestaurantName = "";
-    let newRestaurantAddress = "";
-
     onMount(() => {
-        user = JSON.parse(localStorage.getItem("user") || "{}");
-
-        if (roles().includes("restaurateur")) {
-            loadRestaurants();
+        if (userCanManage()) {
+            loadData();
         }
     });
 
-    async function loadRestaurants() {
+    async function loadData() {
         try {
-            const allRestaurants = await apiCall("/restaurants/");
-            if (roles().includes("admin")) {
+            const allRestaurants = await apiCall("/restaurants/?include_inactive=true");
+            if (userIs("admin")) {
                 restaurants = allRestaurants;
-            } else if (roles().includes("restaurateur")) {
+            } else if (userIs("restaurateur")) {
                 restaurants = allRestaurants.filter(
-                    (r) => r.owner_id === user.id,
+                    (r) => r.owner_id === user().id,
                 );
             } else {
                 restaurants = [];
             }
+
+            for (let restaurant of restaurants) {
+                restaurantMenus[restaurant.id] = await apiCall(
+                    `/menus/?restaurant=${restaurant.id}&include_inactive=true`
+                );
+            }
         } catch (e) {
             message = "uh oh " + e.message;
         }
-        restaurants = await apiCall("/restaurants/");
     }
 
-    async function createRestaurant() {
+    async function createRestaurant(data) {
         try {
             await apiCall("/restaurants/", "POST", {
-                name: newRestaurantName,
-                address: newRestaurantAddress,
-                owner_id: user.id,
+                name: data.name,
+                address: data.address,
+                owner_id: user().id,
             });
             message = "restaurant created";
-            loadRestaurants();
+            loadData();
         } catch (e) {
             message = "uh oh" + e.message;
         }
     }
 
-    async function deleteRestaurant(restaurantId) {
-        if (!confirm("delete this restaurant? ALL data will be gone.")) return;
-        try {
-            await apiCall(`/restaurants/${restaurantId}`, "DELETE");
-            message = "restaurant deleted!";
-            loadRestaurants();
-        } catch (e) {
-            message = "uh oh" + e.message;
-        }
-    }
-
-    async function toggleRestaurant(restaurantId) {
-        if (expandedRestaurantId === restaurantId) {
-            expandedRestaurantId = null;
-            return;
-        }
-        expandedRestaurantId = restaurantId;
-        if (!menusCache[restaurantId]) {
-            try {
-                const menus = await apiCall(
-                    `/menus/?restaurant=${restaurantId}`,
-                );
-                menusCache[restaurantId] = menus || [];
-            } catch (e) {
-                message = "uh oh" + e.message;
-            }
-        }
-    }
-
-    async function createMenu(restaurantId) {
-        const name = prompt("menu name? ");
-        if (!name) return;
-        try {
-            await apiCall(`/menus`, "POST", {
-                restaurant_id: restaurantId,
-                name: name,
+    function updateRestaurant(restaurantId) {
+        return async function(data) {
+            await apiCall(`/restaurants/${restaurantId}`, "PATCH", {
+                name: data.name,
+                address: data.address,
             });
-            message = "menu created.";
-            const menus = await apiCall(`/menus/?restaurant=${restaurantId}`);
-            menusCache[restaurantId] = menus || [];
-        } catch (e) {
-            alert("uh oh  :" + e.message);
+            loadData();
         }
     }
 
-    async function deleteMenu(menuId, restaurantId) {
-        if (!confirm("delete this menu? ALL data will be gone.")) return;
-        try {
-            await apiCall(`/menus/${menuId}`, "DELETE");
-            message = "menu deleted.";
-            const menus = await apiCall(`/menus/?restaurant=${restaurantId}`);
-            menusCache[restaurantId] = menus || [];
-        } catch (e) {
-            alert("uh oh  :" + e.message);
+    function createMenu(restaurantId) {
+        return async function(data) {
+            await apiCall(`/menus/`, "POST", {
+                restaurant_id: restaurantId,
+                name: data.name,
+            });
+            loadData();
+        }
+    }
+
+    function toggleRestaurantActive(restaurant) {
+        return async function () {
+            await apiCall(`/restaurants/${restaurant.id}/${restaurant.is_active ? "deactivate" : "activate"}`, "POST");
+            // Force-rerender the menus
+            restaurantMenus[restaurant.id] = [];
+            loadData();
         }
     }
 
@@ -141,36 +112,102 @@
 </script>
 
 <h2>admin panel</h2>
-<p>welcome, {user.username}.</p>
+<p>welcome, {user().username}.</p>
 
-{#if roles().includes("admin")}
+{#if userIs("admin")}
     <p>global admins can do anything</p>
-{:else if roles().includes("restaurateur")}
+{:else if userIs("restaurateur")}
     <p>restaurant manager can manage their own restaurants</p>
 {:else}<p>you are a customer. focus on the food instead?</p>
 {/if}
 
-{#if roles().includes("restaurateur") || roles().includes("admin")}
+{#if userIs("restaurateur") || userIs("admin")}
     <div class="management-section">
-        <h3>your restaurants</h3>
-        {#each restaurants as r}
-            <div class="card">
-                <p>{r.name}</p>
-                <button
-                    on:click={() =>
-                        alert("todo: manage menu page is not added yet")}
-                >
-                    manage menu?
-                </button>
-            </div>
-        {/each}
+        <h2>your restaurants</h2>
 
-        <h3>create new restaurant?</h3>
-        <input type="text" bind:value={newRestaurantName} placeholder="name" />
-        <input type="text" bind:value={newRestaurantAddress} placeholder="address" />
-        <button class="primary" on:click={createRestaurant}>
-            create restaurant
-        </button>
+        <MiniForm
+            name="create a new restaurant"
+            callback={createRestaurant}
+            inputs={[
+                {
+                    name: "name",
+                    type: "text",
+                    placeholder: "name",
+                    required: true,
+                },
+                {
+                    name: "address",
+                    type: "text",
+                    placeholder: "address",
+                    required: true,
+                },
+            ]} />
+
+        {#each restaurants as r}
+            <details class="card">
+                <summary><h3 class={!r.is_active && "inactive"}>{r.name}</h3></summary>
+
+                <p><strong>Address:</strong> {r.address}</p>
+
+                <button on:click={toggleRestaurantActive(r)}>
+                    {r.is_active ? "deactivate" : "activate"}
+                </button>
+
+                <MiniForm
+                    name="update restaurant"
+                    callback={updateRestaurant(r.id)}
+                    inputs={[
+                        {
+                            name: "name",
+                            type: "text",
+                            placeholder: "name",
+                            required: true,
+                        },
+                        {
+                            name: "address",
+                            type: "text",
+                            placeholder: "address",
+                            required: true,
+                        },
+                    ]} />
+
+                <MiniForm
+                    name="create menu"
+                    callback={createMenu(r.id)}
+                    inputs={[
+                        {
+                            name: "name",
+                            placeholder: "name",
+                            type: "text",
+                            required: true,
+                        }
+                    ]} />
+
+                {#each restaurantMenus[r.id] as menu}
+                    <Menu menuId={menu.id} includeInactive={true} restaurant={r} />
+                {/each}
+
+            </details>
+        {/each}
     </div>
 {/if}
 {#if message}<p>{message}</p>{/if}
+
+<style>
+    summary > h3 {
+        display: inline;
+    }
+
+    details {
+        margin-bottom: 1em;
+        padding: 1em;
+    }
+
+    details[open] {
+        border: 2px dotted grey;
+    }
+
+    .inactive {
+        color: red;
+    }
+</style>

@@ -1,6 +1,9 @@
-from pydantic import BaseModel
+from typing import Annotated
+
+from pydantic import AfterValidator, BaseModel
 from ulid import ULID
 
+from app import validators as v
 
 class Restaurant(BaseModel):
     id: ULID
@@ -17,5 +20,5 @@ class PostRestaurantRequest(BaseModel):
 
 
 class PatchRestaurantRequest(BaseModel):
-    name: str | None = None
-    address: str | None = None
+    name: Annotated[str | None, AfterValidator(v.coerce_empty_string_to_none)] = None
+    address: Annotated[str | None, AfterValidator(v.coerce_empty_string_to_none)] = None

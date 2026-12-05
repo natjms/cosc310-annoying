@@ -5,7 +5,6 @@
 
     async function handleSubmit(e) {
         e.preventDefault();
-        console.info(callback);
 
         try {
             await callback(data);
@@ -20,30 +19,48 @@
             data[name] = e.target.value;
         }
     }
+
+    function handleCheckFactory(name) {
+        return function(e) {
+            error_message = "";
+            data[name] = e.target.checked;
+        }
+    }
 </script>
 
 <details>
     <summary> {name} </summary>
 
     <div>
-        <form action="#">
+        <form action="#" on:submit|preventDefault={handleSubmit}>
             {#if error_message !== ""}
                 <p> { error_message } </p>
             {/if}
 
             {#each inputs as input}
-                <input
-                    type={input.type}
-                    placeholder={input.placeholder}
-                    required={input.required ? "required" : ""}
-                    bind:value={data[input.name]}
-                    on:change={handleChangeFactory(input.name)}
-                    name={input.name} />
+                {#if input.type == "checkbox"}
+                    <input
+                        type="checkbox"
+                        bind:checked={data[input.name]}
+                        on:change={handleCheckFactory(input.name)}
+                        name={input.name} />
+
+                    <label for={input.name}>
+                        {input.label}
+                    </label>
+
+                {:else}
+                    <input
+                        type={input.type}
+                        placeholder={input.placeholder}
+                        required={input.required || null}
+                        bind:value={data[input.name]}
+                        on:change={handleChangeFactory(input.name)}
+                        name={input.name} />
+                {/if}
             {/each}
 
-            <button on:click={handleSubmit}>
-                submit
-            </button>
+            <input type="submit" value="submit"/>
         </form>
     </div>
 </details>
@@ -63,6 +80,11 @@
     }
 
     input[type="submit"] {
+        width: auto;
+    }
+
+    input[type="checkbox"] {
+        display: inline;
         width: auto;
     }
 
