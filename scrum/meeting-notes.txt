@@ -1,3 +1,95 @@
+## 2026-12-03
+
+location: virtual
+members present: nat sarthak
+members absent: chirsopher lua
+
+Game plan for the night:
+- Peer review
+- Review
+- Go through issues to triage
+- Develop plan for the sprint end
+
+Decisions:
+- Deliverers is a new schema/model, so that "deliverers" are "persisted"
+- Anything Nat or Sarthak want to do between now and tomorrow; AI use is fair
+  game
+
+## 2026-12-02
+
+location: com318
+members present: nat sarthak lua
+members absent: christopher
+
+- Lua is taking over reports now
+- Nat is finishing dockerization
+- Sarthak is doing delivery
+
+Decisions:
+- Once an order is ready for delivery, it can no longer be cancelled
+- "Cancelled" is an order status
+- Tie handling in reports is based on the ID; ULID is chronological based on insertion order
+- Admin is superuser. They "own" every restaurant
+
+## 2026-12-01
+
+location: com115
+members present: nat sarthak
+members absent: christopher lua
+
+- Nat will be completing the reports epic in lieu of Christopher in the interest of time
+- Sarthak will be completing the delivery epic
+
+Delivery decisions:
+- Deliverer is a kind of user (role)
+- Delivery is represented by a model and repo
+- Rename checkout metaservice to fulfillment. This metaservice will also handle delivery
+- User/restaurateur can cancel an order, but only if it's not marked ready for delivery
+
+## 2026-11-29
+
+location: commons study room
+members present: nat christopher
+members absent: sarthak lua
+
+Refactor assignments:
+- Christopher: user-role merge
+- Nat: Checkout metaservice
+
+Potential other refactors:
+- Rename "find" service methods to get
+- Replace "username" with given name, make it non-unique
+
+## 2026-11-28
+
+location: com112
+members present: nat christopher
+members absent: sarthak lua
+
+Non-procedural meeting to discuss the existing project structure and potential design improvements
+
+- Decision: Admin does not exist; reports are for restaurateurs & only concerns restaurants they own
+
+specific improvements:
+- repo should never have more than one service
+- services should never be cyclical
+- move auth service back into sessions
+- order access only cart service (not repo)
+- potentially: move all restaurant management routes into their own /api/restaurateur/endpoint and protect it more
+- separate route models from internal models (eg. different dir.)
+- menu item repo (but not cartitem)
+- separate endpoint to register customer & restauranteur
+- merge user with role (user can have 1 role)
+- move log in to auth meta service
+
+dependencies to get rid of:
+- cart service -> menu repo (nat)
+- menu_item service -> menu repo
+- order service -> cart repo (nat)
+- restaurant service -> user repo
+
+Improvements will be discussed with the full team tomorrow
+
 ## 2026-11-25
 
 location: commons 2.5th floor
