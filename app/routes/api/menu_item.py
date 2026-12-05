@@ -30,10 +30,7 @@ def get_all_menu_items(menu: str, include_inactive: bool = False) -> list[MenuIt
     Returns:
         A list of menu items.
     """
-    try:
-        menu_service.get_menu_by_id(menu)
-    except MissingValueException as e:
-        raise HTTPException(status_code=404, detail=e.message)
+    menu_service.get_menu_by_id(menu)
     return menu_item_service.list_menu_items(menu, include_inactive=include_inactive)
 
 
@@ -54,12 +51,9 @@ def get_menu_item_by_id(
     Returns:
         A single menu item.
     """
-    try:
-        return menu_item_service.get_menu_item(
-            menu_item_id,
-        )
-    except MissingValueException as e:
-        raise HTTPException(status_code=404, detail=e.message)
+    return menu_item_service.get_menu_item(
+        menu_item_id,
+    )
 
 
 @router.patch(
@@ -86,15 +80,10 @@ def patch_menu_item(
     """
     (user, *_) = guard_authorization(x_token, {"restaurateur"})
 
-    try:
-        menu_item = menu_item_service.get_menu_item(menu_item_id)
-        guard_restaurant_ownership(menu_item.restaurant_id, user.id)
+    menu_item = menu_item_service.get_menu_item(menu_item_id)
+    guard_restaurant_ownership(menu_item.restaurant_id, user.id)
 
-        return menu_item_service.update_menu_item(menu_item_id, request.model_dump())
-    except ResourceConflictException as e:
-        raise HTTPException(status_code=409, detail=e.message)
-    except MissingValueException as e:
-        raise HTTPException(status_code=404, detail=e.message)
+    return menu_item_service.update_menu_item(menu_item_id, request.model_dump())
 
 
 @router.post(
@@ -121,17 +110,13 @@ def post_menu_item(
         A single menu item.
     """
     (user, *_) = guard_authorization(x_token, {"restaurateur"})
-    try:
-        menu_data = menu_service.get_menu_by_id(menu)
-        guard_restaurant_ownership(menu_data.restaurant_id, user.id)
-
-        new_menu_item = menu_item_service.create_menu_item(
-            menu, request.name, request.price
-        )
-        response.status_code = status.HTTP_201_CREATED
-        return new_menu_item
-    except MissingValueException as e:
-        raise HTTPException(status_code=404, detail=e.message)
+    menu_data = menu_service.get_menu_by_id(menu)
+    guard_restaurant_ownership(menu_data.restaurant_id, user.id)
+    new_menu_item = menu_item_service.create_menu_item(
+        menu, request.name, request.price
+    )
+    response.status_code = status.HTTP_201_CREATED
+    return new_menu_item
 
 
 @router.post(
@@ -143,13 +128,10 @@ def deactivate_menu_item(
     x_token: Annotated[str, Header()],
 ) -> None:
     (user, *_) = guard_authorization(x_token, {"restaurateur"})
-    try:
-        menu_item = menu_item_service.get_menu_item(menu_item_id)
-        guard_restaurant_ownership(menu_item.restaurant_id, user.id)
-        menu_item_service.deactivate_menu_item(menu_item_id)
-        response.status_code = status.HTTP_204_NO_CONTENT
-    except MissingValueException as e:
-        raise HTTPException(status_code=404, detail=e.message)
+    menu_item = menu_item_service.get_menu_item(menu_item_id)
+    guard_restaurant_ownership(menu_item.restaurant_id, user.id)
+    menu_item_service.deactivate_menu_item(menu_item_id)
+    response.status_code = status.HTTP_204_NO_CONTENT
 
 
 @router.post("/{menu_item_id}/activate", summary="Activate a menu item using the id")
@@ -159,10 +141,7 @@ def activate_menu_item(
     x_token: Annotated[str, Header()],
 ) -> None:
     (user, *_) = guard_authorization(x_token, {"restaurateur"})
-    try:
-        menu_item = menu_item_service.get_menu_item(menu_item_id)
-        guard_restaurant_ownership(menu_item.restaurant_id, user.id)
-        menu_item_service.activate_menu_item(menu_item_id)
-        response.status_code = status.HTTP_204_NO_CONTENT
-    except MissingValueException as e:
-        raise HTTPException(status_code=404, detail=e.message)
+    menu_item = menu_item_service.get_menu_item(menu_item_id)
+    guard_restaurant_ownership(menu_item.restaurant_id, user.id)
+    menu_item_service.activate_menu_item(menu_item_id)
+    response.status_code = status.HTTP_204_NO_CONTENT

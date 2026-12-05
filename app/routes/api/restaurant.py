@@ -82,10 +82,7 @@ def get_restaurant_by_id(restaurant_id: str) -> Restaurant:
     Returns:
         A single restaurant.
     """
-    try:
-        return find_restaurant_by_id(restaurant_id)
-    except MissingValueException as e:
-        raise HTTPException(status_code=404, detail=e.message)
+    return find_restaurant_by_id(restaurant_id)
 
 
 @router.patch(
@@ -99,13 +96,7 @@ def patch_restaurant(
 ) -> Restaurant:
     (user, *_) = guard_authorization(x_token, {"restaurateur"})
     guard_restaurant_ownership(restaurant_id, user.id)
-
-    try:
-        return update_restaurant(restaurant_id, request.model_dump())
-    except UniqueError:
-        raise HTTPException(status_code=404, detail="Restaurant does not exist")
-    except MissingValueException as e:
-        raise HTTPException(status_code=404, detail=e.message)
+    return update_restaurant(restaurant_id, request.model_dump())
 
 
 @router.post(
@@ -127,14 +118,9 @@ def post_restaurant(
         The created restaurant.
     """
     guard_authorization(x_token, {"restaurateur"})
-    try:
-        new_restaurant = create_restaurant(
-            request.owner_id, request.name, request.address
-        )
-        response.status_code = status.HTTP_201_CREATED
-        return new_restaurant
-    except MissingValueException as e:
-        raise HTTPException(status_code=404, detail=e.message)
+    new_restaurant = create_restaurant(request.owner_id, request.name, request.address)
+    response.status_code = status.HTTP_201_CREATED
+    return new_restaurant
 
 
 @router.post(
@@ -149,11 +135,8 @@ def deactivate_restaurant(
     (user, *_) = guard_authorization(x_token, {"restaurateur"})
     guard_restaurant_ownership(restaurant_id, user.id)
 
-    try:
-        recursively_deactivate_restaurant(restaurant_id)
-        response.status_code = status.HTTP_204_NO_CONTENT
-    except MissingValueException:
-        raise HTTPException(status_code=404, detail="restaurant does not exist")
+    recursively_deactivate_restaurant(restaurant_id)
+    response.status_code = status.HTTP_204_NO_CONTENT
 
 
 @router.post(
@@ -168,8 +151,5 @@ def activate_restaurant(
     (user, *_) = guard_authorization(x_token, {"restaurateur"})
     guard_restaurant_ownership(restaurant_id, user.id)
 
-    try:
-        recursively_activate_restaurant(restaurant_id)
-        response.status_code = status.HTTP_204_NO_CONTENT
-    except MissingValueException:
-        raise HTTPException(status_code=404, detail="restaurant does not exist")
+    recursively_activate_restaurant(restaurant_id)
+    response.status_code = status.HTTP_204_NO_CONTENT

@@ -1,6 +1,6 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Header, HTTPException
+from fastapi import APIRouter, Header, HTTPException
 from ulid import ULID
 
 from app.exceptions import MissingValueException
@@ -104,14 +104,9 @@ def get_order_by_id(order_id: ULID, x_token: Annotated[str, Header()]):
     - They are the owner of the restaurant where the order was placed
     """
     (user, *_) = guard_authorization(x_token, {"customer", "restaurateur"})
-
-    try:
-        order = service.get_order_by_id(order_id)
-        guard_order_access(order, user)
-
-        return order
-    except MissingValueException as e:
-        raise HTTPException(status_code=404, detail=e.message)
+    order = service.get_order_by_id(order_id)
+    guard_order_access(order, user)
+    return order
 
 
 @router.get(
@@ -129,14 +124,9 @@ def get_order_status(
     - They own the restaurant at which the order has been placed
     """
     (user, *_) = guard_authorization(x_token, {"customer", "restaurateur"})
-
-    try:
-        order = service.get_order_by_id(order_id)
-        guard_order_access(order, user)
-
-        return {"status": order.status}
-    except MissingValueException as e:
-        raise HTTPException(status_code=404, detail=e.message)
+    order = service.get_order_by_id(order_id)
+    guard_order_access(order, user)
+    return {"status": order.status}
 
 
 @router.patch(
@@ -153,18 +143,15 @@ def change_order_status(
     """
     (user, *_) = guard_authorization(x_token, {"restaurateur"})
 
-    try:
-        order = service.get_order_by_id(order_id)
-        restaurant = find_restaurant_by_id(order.restaurant_id)
+    order = service.get_order_by_id(order_id)
+    restaurant = find_restaurant_by_id(order.restaurant_id)
 
-        if restaurant.owner_id != user.id:
-            raise HTTPException(
-                status_code=403, detail="You do not have access to this order"
-            )
+    if restaurant.owner_id != user.id:
+        raise HTTPException(
+            status_code=403, detail="You do not have access to this order"
+        )
 
-        return service.set_order_status(order.id, payload.status)
-    except MissingValueException as e:
-        raise HTTPException(status_code=404, detail=e.message)
+    return service.set_order_status(order.id, payload.status)
 
 
 @router.post(
@@ -178,11 +165,6 @@ def cancel_order(order_id: ULID, x_token: Annotated[str, Header()]) -> Order:
     the status of orders placed to their own restaurants
     """
     (user, *_) = guard_authorization(x_token, {"customer", "restaurateur"})
-
-    try:
-        order = service.get_order_by_id(order_id)
-        guard_order_access(order, user)
-
-        return service.cancel_order(order.id)
-    except MissingValueException as e:
-        raise HTTPException(status_code=404, detail=e.message)
+    order = service.get_order_by_id(order_id)
+    guard_order_access(order, user)
+    return service.cancel_order(order.id)

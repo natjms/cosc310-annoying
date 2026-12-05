@@ -22,14 +22,9 @@ def checkout(x_token: Annotated[str, Header()], response: Response):
     """
     (user, *_) = guard_authorization(x_token, {"customer"})
 
-    try:
-        order = fulfillment_service.checkout(user.id)
-        response.status_code = status.HTTP_201_CREATED
-        return order
-    except ConstraintViolationException as e:
-        raise HTTPException(status_code=400, detail=e.message)
-    except MissingValueException as e:
-        raise HTTPException(status_code=404, detail=e.message)
+    order = fulfillment_service.checkout(user.id)
+    response.status_code = status.HTTP_201_CREATED
+    return order
 
 
 @router.post("/orders/{order_id}/initiate-delivery", summary="Initiate a delivery.")
@@ -37,16 +32,10 @@ def initiate_delivery(
     order_id: ULID, driver_id: ULID, x_token: Annotated[str, Header()]
 ):
     guard_authorization(x_token, {"customer"})
-    try:
-        fulfillment_service.init_delivery(order_id, driver_id)
-    except (MissingValueException, ConstraintViolationException) as e:
-        raise HTTPException(status_code=400, detail=e.message)
+    fulfillment_service.init_delivery(order_id, driver_id)
 
 
 @router.post("/orders/{order_id}/complete-delivery", summary="Complete a delivery.")
 def complete_delivery(order_id: ULID, x_token: Annotated[str, Header()]):
     guard_authorization(x_token, {"customer"})
-    try:
-        fulfillment_service.finish_delivery(order_id)
-    except (MissingValueException, ConstraintViolationException) as e:
-        raise HTTPException(status_code=400, detail=e.message)
+    fulfillment_service.finish_delivery(order_id)

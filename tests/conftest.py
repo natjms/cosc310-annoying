@@ -19,6 +19,7 @@ from app.models.role import RoleName  # noqa: E402
 from app.models.session import Session  # noqa: E402
 from app.models.user import User  # noqa: E402
 from app.repositories.cart import carts as cart_repo  # noqa: E402
+from app.repositories.favorite import favourites as favourites_repo  # noqa: E402
 from app.repositories.order import orders as order_repo  # noqa: E402
 from app.repositories.repo import Id  # noqa: E402
 from app.server import app
