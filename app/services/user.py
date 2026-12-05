@@ -72,6 +72,7 @@ def register_user(
     password_plaintext: str,
     role=None,
     dangerously_set_password_hash: str = None,
+    delivery_address: dict | None = None,
 ) -> User:
     _check_for_conflicts(username, email)
 
