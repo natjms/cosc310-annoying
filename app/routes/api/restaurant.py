@@ -14,6 +14,10 @@ from app.models.restaurant import (
 from app.models.user import User
 from app.repositories.repo import UniqueError
 from app.services.auth import guard_authorization
+from app.services.management import (
+    recursively_activate_restaurant,
+    recursively_deactivate_restaurant,
+)
 from app.services.menu import create_menu, list_restaurant_menus
 from app.services.restaurant import (
     create_restaurant,
@@ -22,7 +26,6 @@ from app.services.restaurant import (
     list_all_restaurants,
     update_restaurant,
 )
-from app.services.restaurant import delete_restaurant as delete_restaurant_service
 from app.services.restaurant import (
     search_restaurants as search_restaurants_service,
 )
@@ -35,14 +38,17 @@ router = APIRouter(prefix="/restaurants")
     "/",
     summary="Returns a list of all restaurants",
 )
-def get_all_restaurants() -> list[Restaurant]:
+def get_all_restaurants(include_inactive: bool = False) -> list[Restaurant]:
     """
     Retrieve all restaurants.
+
+    Args:
+        include_inactive: Include deactivated restaurants
 
     Returns:
         A list of all restaurants.
     """
-    return list_all_restaurants()
+    return list_all_restaurants(include_inactive)
 
 
 @router.get(
@@ -131,18 +137,39 @@ def post_restaurant(
         raise HTTPException(status_code=404, detail=e.message)
 
 
-@router.delete(
-    "/{restaurant_id}",
-    summary="Delets a restaurant",
+@router.post(
+    "/{restaurant_id}/deactivate",
+    summary="Recursively deactivate a restaurant and its menus",
 )
-def delete_restaurant(
+def deactivate_restaurant(
     restaurant_id: str,
+    response: Response,
     x_token: Annotated[str, Header()],
 ) -> None:
     (user, *_) = guard_authorization(x_token, {"restaurateur"})
     guard_restaurant_ownership(restaurant_id, user.id)
 
     try:
-        delete_restaurant_service(restaurant_id)
+        recursively_deactivate_restaurant(restaurant_id)
+        response.status_code = status.HTTP_204_NO_CONTENT
+    except MissingValueException:
+        raise HTTPException(status_code=404, detail="restaurant does not exist")
+
+
+@router.post(
+    "/{restaurant_id}/activate",
+    summary="Recursively activate a restaurant and its menus",
+)
+def activate_restaurant(
+    restaurant_id: str,
+    response: Response,
+    x_token: Annotated[str, Header()],
+) -> None:
+    (user, *_) = guard_authorization(x_token, {"restaurateur"})
+    guard_restaurant_ownership(restaurant_id, user.id)
+
+    try:
+        recursively_activate_restaurant(restaurant_id)
+        response.status_code = status.HTTP_204_NO_CONTENT
     except MissingValueException:
         raise HTTPException(status_code=404, detail="restaurant does not exist")
